@@ -1,106 +1,106 @@
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="128" height="128" alt="ppt4Me (Based on DeckCraft) icon: a presentation screen with a bar chart on an orange tile">
+  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="128" height="128" alt="ไอคอน ppt4Me รูปจอนำเสนอพร้อมกราฟแท่งบนพื้นสีส้ม">
 </p>
 
 <h1 align="center">ppt4Me (Based on DeckCraft)</h1>
 
 <p align="center">
-  <b>Presentations and slide shows; an open-source, modern presentation and slide designer, built in pure Rust.</b>
+  <b>โปรแกรมโอเพนซอร์สสำหรับออกแบบสไลด์และนำเสนอ พัฒนาด้วย Rust</b>
 </p>
 
 <p align="center">
-  Build decks with themes, layouts, shapes, pictures, tables, charts, transitions and animations,
-  open and save .pptx presentation files, open PowerPoint 97–2003 .ppt/.pot/.pps files (import only), and present them full
-  screen. Native on macOS, Windows, Linux
-  and FreeBSD, and in the browser. Every button is also a command that the CLI and AI agents
-  (through MCP) can drive.
+  ออกแบบสไลด์ด้วยธีม เค้าโครง รูปร่าง รูปภาพ ตาราง กราฟ การเปลี่ยนสไลด์ และภาพเคลื่อนไหว
+  เปิดและบันทึกไฟล์ .pptx หรือนำเข้าไฟล์ PowerPoint 97–2003
+  ใช้ได้ทั้งบน Windows, macOS, Linux, FreeBSD และเบราว์เซอร์
 </p>
 
 <p align="center">
-  <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-f26b1d?style=flat-square">
-  <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square">
-  <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square">
-  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20BSD%20%C2%B7%20Web-555?style=flat-square">
+  <img alt="สถานะการพัฒนา อัลฟา" src="https://img.shields.io/badge/status-alpha-f26b1d?style=flat-square">
+  <img alt="สัญญาอนุญาต MIT หรือ Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square">
+  <img alt="พัฒนาด้วย Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square">
   <br>
-  <a href="https://sonarcloud.io/project/overview?id=storytold_deckcraft"><img alt="Scanned by SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&logo=sonarqubecloud&logoColor=white"></a>
-  <a href="https://coderabbit.ai"><img alt="Reviewed by CodeRabbit" src="https://img.shields.io/coderabbit/prs/github/storytold/deckcraft?style=flat-square&label=Reviewed%20by%20CodeRabbit&logo=coderabbit"></a>
+  <a href="https://sonarcloud.io/project/overview?id=storytold_deckcraft"><img alt="ตรวจสอบโค้ด DeckCraft ด้วย SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&amp;logo=sonarqubecloud&amp;logoColor=white"></a>
+  <a href="https://coderabbit.ai"><img alt="ตรวจทาน DeckCraft ด้วย CodeRabbit" src="https://img.shields.io/coderabbit/prs/github/storytold/deckcraft?style=flat-square&amp;label=Reviewed%20by%20CodeRabbit&amp;logo=coderabbit"></a>
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://veevie55.github.io/ppt4me/"><b>เปิด ppt4Me ในเบราว์เซอร์</b></a> ·
+  <a href="https://github.com/veevie55/ppt4me/releases/latest"><b>ดาวน์โหลดรุ่นล่าสุด</b></a> ·
+  <a href="https://getartcraft.com/apps/deckcraft">DeckCraft ต้นทาง</a> ·
+  <a href="https://discord.gg/artcraft">ชุมชน ArtCraft</a>
 </p>
 
-<p align="center">
-  <a href="https://veevie55.github.io/ppt4me/"><b>Open ppt4Me in your browser</b></a> ·
-  <a href="https://getartcraft.com/apps/deckcraft"><b>DeckCraft on getartcraft.com</b></a> ·
-  <a href="https://getartcraft.com/">ArtCraft</a> ·
-  <a href="https://getartcraft.com/apps">All Crafting Apps</a>
-</p>
+- [ฟีเจอร์](#what-works-today)
+- [ภาพรวมการทำงาน](#how-ppt4me-works)
+- [เริ่มใช้งาน](#getting-started)
+- [ระบบอัตโนมัติ](#agents-cli-and-mcp)
+- [แผนการพัฒนา](#roadmap)
+- [ดาวน์โหลด](#downloads)
+- [เครื่องมือสร้างสรรค์ของ ArtCraft](#the-crafting-apps)
+- [สัญญาอนุญาตและเครดิต](#license-and-credits)
 
-> [!NOTE]
-> **ArtCraft is a community of artists from all walks of life.** Painters, photographers,
-> filmmakers, illustrators, designers, animators, hobbyists, and people who picked up a pencil
-> last week. If you make things, you're one of us. **[Come say hi on Discord](https://discord.gg/artcraft).**
+![หน้าต่างตัวแก้ไข ppt4Me บน Linux แสดงแถบเครื่องมือ รายการสไลด์ และสไลด์ตัวอย่าง](assets/readme/editor-sample.jpg)
 
-<p align="center">
-  <a href="#what-works-today">What works</a> ·
-  <a href="#getting-started">Getting started</a> ·
-  <a href="#agents-cli-and-mcp">Agents, CLI and MCP</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#downloads">Downloads</a> ·
-  <a href="#the-crafting-apps">The Crafting Apps</a> ·
-  <a href="#license-and-credits">License</a>
-</p>
+*หน้าต่างตัวแก้ไขจาก Linux build ของ v1.0.0 ขณะเปิดชุดสไลด์ตัวอย่างในแอป*
 
-## What works today
+<a name="what-works-today"></a>
 
-DeckCraft is in alpha.
-Today it can:
+## ฟีเจอร์
 
-- **Make decks**: slide masters and eleven layouts with placeholders that inherit position and
-  formatting, eight original themes with colour and font schemes, sections, notes, comments,
-  headers and footers, custom slide sizes.
-- **Draw**: 150+ preset shapes with adjust handles, connectors that stay glued to shapes, freeform,
-  curve and scribble tools, merge shapes (union, combine, fragment, intersect, subtract), gradient,
-  picture and pattern fills, outlines with dashes and arrowheads, shadows, glow, soft edges and
-  reflections.
-- **Write**: in-place text editing with full font and paragraph formatting, bullets and numbering,
-  columns, autofit, vertical text, fields and hyperlinks.
-- **Add content**: pictures with crop and corrections, tables with styles, charts, SmartArt basics,
-  audio and video (MP3, AAC, FLAC, ALAC, Ogg, Opus, WAV, AIFF; H.264, HEVC, VP9, AV1).
-- **Present**: transitions (including Morph), entrance/emphasis/exit and motion-path animations,
-  by-paragraph builds, full-screen slide show, presenter view, pen, rehearse timings, media playback.
-- **Exchange files**: open and save .pptx presentations, open PowerPoint 97–2003 .ppt/.pot/.pps files (import only: Save asks for a new name), export PDF (slides, notes pages, handouts
-  with selectable text), PNG/JPEG, an animated GIF of the deck and outlines. Unsaved work is kept by AutoRecover.
-- **Automate**: 200+ commands with undo, all scriptable from the CLI, a JSON control channel and an
-  MCP server for AI agents.
+ppt4Me อยู่ในระยะอัลฟา ฟีเจอร์ที่มีในโค้ดปัจจุบันได้แก่
 
-<p align="center">
-  <sub>The built-in sample deck, rendered by <code>deckcraft-cli render --sample --all</code></sub>
-</p>
+| งาน | สิ่งที่ทำได้ |
+|---|---|
+| จัดโครงสร้างงานนำเสนอ | แม่แบบสไลด์ เค้าโครง 11 แบบพร้อมตำแหน่งและรูปแบบที่สืบทอดได้ ธีม 8 แบบ ชุดสีและฟอนต์ หมวดสไลด์ บันทึกย่อ ความคิดเห็น หัวกระดาษ ท้ายกระดาษ และขนาดสไลด์กำหนดเอง |
+| วาดและจัดรูปแบบ | รูปร่างสำเร็จมากกว่า 150 แบบพร้อมจุดปรับแต่ง เส้นเชื่อมยึดกับรูปร่าง วาดอิสระ เส้นโค้ง และเครื่องมือรวม แยก ตัดส่วนทับซ้อน หรือลบรูปร่าง รองรับไล่สี ลวดลาย ภาพเติม เส้นประ หัวลูกศร เงา แสงเรือง ขอบนุ่ม และภาพสะท้อน |
+| เขียนข้อความ | แก้ไขข้อความบนสไลด์ ปรับฟอนต์และย่อหน้า ใช้รายการหัวข้อย่อยหรือลำดับเลข จัดคอลัมน์ ปรับขนาดอัตโนมัติ ใช้ข้อความแนวตั้ง ฟิลด์ และไฮเปอร์ลิงก์ |
+| ทำงานกับภาษาไทย | มีคำแปลส่วนติดต่อภาษาไทย รองรับฟอนต์สำรองสำหรับอักษรไทยและการจัดข้อความแบบกระจายอักษรไทย |
+| เพิ่มสื่อและข้อมูล | ครอบตัดและปรับภาพ ใช้ตารางพร้อมสไตล์ กราฟ และ SmartArt เบื้องต้น รองรับเสียง MP3, AAC, FLAC, ALAC, Ogg, Opus, WAV, AIFF และวิดีโอ H.264, HEVC, VP9, AV1 |
+| นำเสนอ | สไลด์เต็มจอ มุมมองผู้นำเสนอ ปากกา ซ้อมจับเวลา และเล่นสื่อ รองรับการเปลี่ยนสไลด์แบบ Morph และภาพเคลื่อนไหวแบบเข้า เน้น ออก เคลื่อนตามเส้นทาง หรือแสดงทีละย่อหน้า |
+| เปิด บันทึก และส่งออก | เปิดและบันทึก `.deckcraft` กับ `.pptx` นำเข้า `.ppt`, `.pot`, `.pps` จาก PowerPoint 97–2003 และบันทึกเป็นไฟล์ใหม่ ส่งออก PDF ที่เลือกข้อความได้ทั้งแบบสไลด์ หน้าบันทึกย่อ หรือเอกสารประกอบ รวมถึง PNG, JPEG, GIF เคลื่อนไหว และโครงร่างข้อความ กู้คืนงานที่ยังไม่ได้บันทึกด้วย AutoRecover |
+| ทำงานอัตโนมัติ | คลังคำสั่งกว่า 200 รายการ รองรับการเลิกทำสำหรับคำสั่งแก้ไข เรียกใช้ได้ผ่าน CLI, ช่องควบคุม JSON และ MCP |
 
-## Getting started
+![สไลด์ตัวอย่างสี่หน้าที่เรนเดอร์จาก ppt4Me แสดงตัวอย่างการจัดหน้าและองค์ประกอบสไลด์](assets/readme/sample-slides.jpg)
 
-PDF export uses the shared `craft-pdf` writer with import features disabled. See
-[`crates/pdf/README.md`](crates/pdf/README.md) for the dependency and validation requirements.
+*ส่วนหนึ่งจากชุดตัวอย่าง 8 สไลด์ที่เรนเดอร์เป็น PNG ด้วย `deckcraft-cli render --sample --all --scale 1`*
+
+<a name="how-ppt4me-works"></a>
+
+## ภาพรวมการทำงาน
+
+![แผนภาพแสดง UI เดสก์ท็อปและเว็บส่งคำสั่งผ่าน egui ส่วน CLI และ MCP เรียกเอนจิน จากนั้นเอนจินทำงานกับเอกสารในหน่วยความจำเพื่อแสดงผล บันทึก หรือส่งออก](assets/readme/workflow-th.png)
+
+1. เดสก์ท็อปและเว็บใช้ตัวแก้ไข egui ร่วมกัน ส่วน CLI และ MCP เรียกใช้คำสั่งที่มีรหัสเดียวกันผ่านเอนจิน [เดสก์ท็อป](apps/deckcraft) · [เว็บ](apps/deckcraft-web) · [ตัวแก้ไข](crates/ui-egui) · [CLI](apps/deckcraft-cli) · [MCP](crates/mcp)
+2. เมื่อเปิดไฟล์ เอนจินตรวจชนิดไฟล์และแปลงข้อมูลเป็นโมเดล `Presentation` ในหน่วยความจำ ตัวจัดการ `Session` ประมวลผลคำสั่งและเก็บประวัติการแก้ไข [เอนจิน](crates/engine/src/lib.rs) · [คำสั่งไฟล์](crates/engine/src/cmd/file.rs) · [โมเดลเอกสาร](crates/model)
+3. โมเดลเดียวกันใช้สร้างภาพบนหน้าจอ เล่นการเปลี่ยนสไลด์หรือภาพเคลื่อนไหว และบันทึกหรือส่งออกตามรูปแบบที่เลือก [เรนเดอร์](crates/render) · [ภาพเคลื่อนไหว](crates/anim) · [PDF](crates/pdf)
+
+เดสก์ท็อปรันเป็นโปรแกรมเนทีฟ ส่วนเว็บคอมไพล์เป็น WebAssembly และแสดงผลด้วย WebGPU หรือ WebGL2 [คู่มือโฮสต์เว็บ](packaging/web/README.md)
+
+<a name="getting-started"></a>
+
+## เริ่มใช้งาน
+
+เปิดเว็บแอปได้ทันทีจากลิงก์ด้านบน หรือใช้ Rust 1.95 ขึ้นไปเพื่อ build และเรนเดอร์สไลด์ตัวอย่างจากซอร์ส
 
 ```sh
-git clone https://github.com/storytold/deckcraft
-cd deckcraft
-cargo run --release -p deckcraft-cli -- render --sample --all --scale 1 out/
+git clone https://github.com/veevie55/ppt4me.git
+cd ppt4me
+cargo run --locked --release -p deckcraft-cli -- render --sample --all --scale 1 out/
 ```
 
-On Linux, the build also needs the ALSA headers for slide-show sound: `alsa-lib-devel` on Fedora,
-`libasound2-dev` on Debian and Ubuntu, `alsa-lib` on Arch. Without them it stops at `alsa-sys`.
+สั่งเปิดตัวแก้ไขพร้อมชุดสไลด์ตัวอย่างจากเทอร์มินัลในเซสชันกราฟิก
 
-Fonts come from [craft-fonts](https://github.com/storytold/craft-fonts): clone it next to this repo
-(`../craft-fonts`) and local builds pick it up automatically; without it DeckCraft uses your system
-fonts.
+```sh
+cargo run --locked -p deckcraft -- --sample
+```
 
-Each [GitHub release](https://github.com/storytold/deckcraft/releases) has ready-made builds, on Linux as
-an AppImage, a `.deb`, an `.rpm` and a tarball. On Gentoo, the community [::snakebyte
-overlay](https://github.com/switch87/snakebyte-overlay) packages the Linux release as
-`app-office/deckcraft-bin` (not maintained by the DeckCraft team):
+บน Linux การ build รุ่นเดสก์ท็อปต้องมีเฮดเดอร์ ALSA สำหรับเสียงในโหมดนำเสนอ ใช้ `libasound2-dev` บน Debian/Ubuntu, `alsa-lib-devel` บน Fedora หรือ `alsa-lib` บน Arch หากขาดเฮดเดอร์ การ build จะหยุดที่ `alsa-sys`
+
+หากวาง repo ฟอนต์ `craft-fonts` ไว้ที่ `../craft-fonts` โปรแกรมจะนำฟอนต์จาก repo นั้นมาใช้ระหว่าง build โดยอัตโนมัติ การ build ทั่วไปใช้ฟอนต์ของระบบได้ [craft-fonts](https://github.com/storytold/craft-fonts)
+
+การส่งออก PDF ใช้ตัวเขียนร่วม `craft-pdf` โดยปิดฟีเจอร์นำเข้า [ข้อกำหนดและวิธีทดสอบ PDF](crates/pdf/README.md)
+
+ผู้ใช้ Gentoo สามารถติดตั้งแพ็กเกจ `app-office/deckcraft-bin` ที่ชุมชนดูแลได้ [::snakebyte overlay](https://github.com/switch87/snakebyte-overlay)
 
 ```sh
 eselect repository add snakebyte git https://github.com/switch87/snakebyte-overlay.git
@@ -109,126 +109,98 @@ echo 'app-office/deckcraft-bin ~amd64' >> /etc/portage/package.accept_keywords/d
 emerge --ask app-office/deckcraft-bin
 ```
 
-### Logs
+### บันทึกการทำงาน
 
-The desktop app writes its `log` records to standard error and to `logs/deckcraft.log` in the
-settings directory, beside `ui.json` and `prefs.json` (Linux `~/.config/deckcraft/logs/`, or
-`$XDG_CONFIG_HOME/deckcraft/logs/`; macOS `~/Library/Application Support/DeckCraft/logs/`; Windows
-`%APPDATA%\DeckCraft\logs\`). A start from a desktop menu or the Dock has no terminal, so this file
-is what to attach to a bug report: the crash guard's panic report, a failed crash-recovery save,
-Parts skipped on import and audio output problems land there. Each launch moves the
-previous log to `deckcraft.1.log` (and that one to `deckcraft.2.log`), so the log of a run that
-crashed survives the next start. The file stops growing at 16 MiB. `--version` writes no file.
+เดสก์ท็อปเขียน log ทั้งในเทอร์มินัลและ `logs/deckcraft.log` ในโฟลเดอร์การตั้งค่าเดียวกับ `ui.json` และ `prefs.json`
 
-| Variable | Effect |
+| ระบบ | โฟลเดอร์ log |
 |---|---|
-| `RUST_LOG` | Log levels for standard error and the log file. Default: `info` for DeckCraft's own crates, `warn` for everything else. env_logger-style directives replace that, e.g. `RUST_LOG=debug`, `RUST_LOG=warn,deckcraft_pptx=trace` or `RUST_LOG=info,wgpu_core=warn`; a directive ending in `*` covers every target starting with it (`deckcraft*=debug`). |
+| Linux | `~/.config/deckcraft/logs/` หรือ `$XDG_CONFIG_HOME/deckcraft/logs/` |
+| macOS | `~/Library/Application Support/DeckCraft/logs/` |
+| Windows | `%APPDATA%\DeckCraft\logs\` |
 
-The logger is `apps/deckcraft/src/logging.rs`; the realtime audio callback does not log. The web
-app logs to the browser console instead.
+แนบไฟล์นี้เมื่อแจ้งปัญหาเกี่ยวกับแอปปิดกะทันหัน การกู้คืนงานล้มเหลว ส่วนที่ข้ามระหว่างนำเข้า หรือเสียงไม่ออก เมื่อเปิดแอปอีกครั้ง โปรแกรมจะหมุน log เก่าไปเป็น `deckcraft.1.log` และ `deckcraft.2.log` ไฟล์หนึ่งจำกัดขนาด 16 MiB คำสั่ง `--version` เปิดดูเวอร์ชันโดยไม่สร้างไฟล์ log
 
-## Agents, CLI and MCP
+ค่าเริ่มต้นของ `RUST_LOG` คือ `info` สำหรับ crate ของ DeckCraft และ `warn` สำหรับส่วนอื่น ตัวอย่างการตั้งค่าคือ `RUST_LOG=debug`, `RUST_LOG=warn,deckcraft_pptx=trace` และ `RUST_LOG=info,wgpu_core=warn` ใช้ `deckcraft*=debug` เพื่อจับทุก target ที่ขึ้นต้นด้วย `deckcraft` แอปเว็บเขียน log ในคอนโซลของเบราว์เซอร์ และ callback เสียงแบบเรียลไทม์ไม่เขียน log [จุดเริ่มต้นของตัวบันทึกเดสก์ท็อป](apps/deckcraft/src/main.rs)
 
-Every action in DeckCraft is a command with a stable id, so people, scripts and AI agents use the
-same verbs:
+<a name="agents-cli-and-mcp"></a>
+
+## ระบบอัตโนมัติ
+
+คำสั่งของตัวแก้ไขมีรหัสคงที่ ใช้รหัสเดียวกันได้ในสคริปต์ CLI และ MCP
 
 ```sh
-deckcraft-cli commands format.          # list commands
+deckcraft-cli commands format.
 deckcraft-cli run --sample --cmd 'slide.new={"layout":"titleOnly","title":"Hello"}' --save hello.deckcraft
-deckcraft-cli mcp                       # MCP server over stdio (headless)
-deckcraft-cli mcp --connect 7990 --control-token-file PATH   # drive the running app with its token file
-deckcraft-cli mcp --automation-read-root DIR --automation-write-root DIR   # confine the headless agent to folders
+deckcraft-cli mcp
+deckcraft-cli mcp --connect 7990 --control-token-file PATH
+deckcraft-cli mcp --automation-read-root DIR --automation-write-root DIR
 ```
 
-## Roadmap
+`mcp` เริ่มเซิร์ฟเวอร์ผ่าน stdio แบบไม่เปิดหน้าต่าง ใช้ `--connect` พร้อมไฟล์โทเคนเพื่อควบคุมแอปที่เปิดอยู่ หรือกำหนดโฟลเดอร์ที่อนุญาตให้อ่านและเขียนสำหรับงานแบบ headless ด้วย `--automation-read-root` และ `--automation-write-root`
 
-DeckCraft is in **alpha**. It covers **84% of the features tracked by breadth** (92% of the core
-ones, measured) and is about **55% ready for real work across all tracked capabilities** (estimated).
+<a name="roadmap"></a>
 
-## Nightly builds (not released yet)
+## แผนการพัฒนา
 
-DeckCraft has a separate **DeckCraft Nightly** channel for Launcher-managed nightly builds beside
-the stable app: its own application ID, package identity, data folder, taskbar entry and window
-class, so it never reads or writes stable DeckCraft's settings, recovery autosaves, logs, user
-dictionary or single window state. The Nightly app is started only by ArtCraft Launcher
-(`--launch-profile nightly-v1 --profile-root <dir> -- <files>`); the profile root is validated and
-fenced against every stable data and install folder, so a Nightly window cannot fall back to
-stable state. Nightly is managed by the Launcher and does not self-update.
+DeckCraft ต้นทางยังอยู่ในระยะ **อัลฟา** เอกสารต้นทางประเมินความครอบคลุมไว้ที่ **84%** ของฟีเจอร์ที่ติดตาม และ **92%** สำหรับฟีเจอร์หลักที่วัดผลแล้ว ความพร้อมสำหรับงานจริงโดยรวมอยู่ที่ประมาณ **55%**
 
-On Linux, the plain nightly `.tar.gz` starts through the canonical shared launcher template
-(`packaging/linux/nightly-launch.sh`, rendered from `craft-common-actions`'s
-`scripts/nightly-launcher.sh.in`): `deckcraft` starts `deckcraft-bin` beside it on the nightly-v1
-profile under the Nightly package identity. The distro formats keep their own launcher
-(`packaging/linux/nightly-package-launch.sh`) and their own profile folder; the AppImage, the deb/rpm
-package, the Flatpak and the Arch handoff all pass `--launch-profile nightly-v1 --profile-root <dir>
--- <files>` to the GUI, so an unpacked or distro-installed copy is isolated without the Launcher.
+### รุ่น Nightly
 
-The channel's packaging lives in `packaging/nightly-common.sh`, `packaging/{linux,macos,windows}/nightly*`
-and `.github/workflows/nightly*.yml`. The producer and signer workflows are registered and can be
-dispatched by the reviewed release managers only; there is no schedule or automatic dispatch yet.
-The channel is compiled with `DECKCRAFT_BUILD_CHANNEL=nightly-v1`, which also
-selects the deeper-background icons recorded in
-[`assets/app-icon/nightly-provenance.json`](assets/app-icon/nightly-provenance.json).
+DeckCraft ต้นทางออกแบบช่องทาง **DeckCraft Nightly** สำหรับ ArtCraft Launcher แยก ID โปรแกรม ชื่อแพ็กเกจ โฟลเดอร์ข้อมูล รายการบนแถบงาน และคลาสหน้าต่างจากรุ่นปกติ การตั้งค่า ไฟล์กู้คืน log พจนานุกรม และสถานะหน้าต่างจึงใช้ข้อมูลคนละชุด Launcher เรียกแอปด้วย `--launch-profile nightly-v1 --profile-root <dir> -- <files>` และเป็นผู้จัดการการอัปเดต
 
-## Downloads
+บน Linux ไฟล์ `.tar.gz` ใช้ `packaging/linux/nightly-launch.sh` ที่สร้างจากเทมเพลต `scripts/nightly-launcher.sh.in` ของ `craft-common-actions` ตัวเรียก `deckcraft` จะเปิด `deckcraft-bin` ในโปรไฟล์ Nightly ส่วน AppImage, DEB, RPM, Flatpak และ Arch ใช้ตัวเรียกของแพ็กเกจกับโฟลเดอร์โปรไฟล์แยกต่างหาก
 
-**Download ppt4Me (Based on DeckCraft)** from GitHub: the [latest release](https://github.com/veevie55/ppt4me/releases/latest) has every build listed below, and [all releases](https://github.com/veevie55/ppt4me/releases) has earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
+สคริปต์แพ็กเกจอยู่ใน `packaging/nightly-common.sh` และ `packaging/{linux,macos,windows}/nightly*` ค่า `DECKCRAFT_BUILD_CHANNEL=nightly-v1` เลือกไอคอนประจำช่องทาง Nightly โค้ดของช่องทางนี้เป็นส่วนหนึ่งของต้นทาง และรุ่นเผยแพร่ของ ppt4Me ใช้ workflow แยก [รายละเอียดไอคอน Nightly](assets/app-icon/nightly-provenance.json)
+
+<a name="downloads"></a>
+
+## ดาวน์โหลด
+
+เลือกไฟล์จาก release ที่ต้องการ เพราะแต่ละรุ่นสร้างแพ็กเกจตามเป้าหมายที่เลือกใน workflow ตารางต่อไปนี้แสดงรูปแบบชื่อไฟล์ที่โปรเจกต์ใช้ โดย `<ver>` คือเลขรุ่น ตรวจสอบ SHA‑256 ของไฟล์ที่ดาวน์โหลดด้วย `SHA256SUMS.txt` ใน release [รุ่นล่าสุด](https://github.com/veevie55/ppt4me/releases/latest) · [ทุกรุ่น](https://github.com/veevie55/ppt4me/releases)
 
 ### Windows
 
-| Build | Installer | Portable |
+| สถาปัตยกรรม | ตัวติดตั้ง | รุ่นพกพา |
 |---|---|---|
-| x64 (64-bit Intel/AMD) | `ppt4me-<ver>-windows-x64.msi` | `ppt4me-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon and other ARM PCs) | `ppt4me-<ver>-windows-arm64.msi` | `ppt4me-<ver>-windows-arm64-portable.zip` |
-| x86 (32-bit) | `ppt4me-<ver>-windows-x86.msi` | `ppt4me-<ver>-windows-x86-portable.zip` |
+| x64 (Intel/AMD 64 บิต) | `ppt4me-<ver>-windows-x64.msi` | `ppt4me-<ver>-windows-x64-portable.zip` |
+| ARM64 (เช่น Snapdragon) | `ppt4me-<ver>-windows-arm64.msi` | `ppt4me-<ver>-windows-arm64-portable.zip` |
+| x86 (32 บิต) | `ppt4me-<ver>-windows-x86.msi` | `ppt4me-<ver>-windows-x86-portable.zip` |
 
-Installers and executables are code-signed.
-
-**If the app doesn't open on Windows:** the desktop app initializes only DirectX 12 by default.
-Letting wgpu also create an OpenGL instance can crash some graphics drivers (AMD's
-`atio6axx.dll`) before the window appears, so the app would flash in Task Manager and quit.
-`WGPU_BACKEND` overrides the default for troubleshooting (for example `dx12` or `vulkan`). In
-PowerShell, from the folder containing the executable:
+การลงลายเซ็นขึ้นกับกระบวนการสร้างแพ็กเกจของ release นั้น หากแอปเปิดแล้วปิดทันทีบน Windows ให้ลองเปลี่ยน backend จาก DirectX 12 เป็น Vulkan ใน PowerShell
 
 ```powershell
 $env:WGPU_BACKEND = "vulkan"
 & .\deckcraft.exe
-Remove-Item Env:WGPU_BACKEND                     # restore the default for later launches
+Remove-Item Env:WGPU_BACKEND
 ```
 
-An explicit `gl` override can bring the driver crash back on affected systems. The macOS, Linux
-and web backend defaults are unchanged.
-
-DirectX 12 shaders are compiled with FXC, which is part of Windows, so no `dxcompiler.dll` or
-`dxil.dll` is needed ("Parent device is lost" at start, #153). `$env:WGPU_DX12_COMPILER = "dxc"`
-(or `"auto"`) selects wgpu's DXC handling again for troubleshooting.
+ไดรเวอร์ OpenGL บางตัว เช่น `atio6axx.dll` ของ AMD อาจปิดแอปก่อนแสดงหน้าต่างเมื่อกำหนด `WGPU_BACKEND=gl` สำหรับ DirectX 12 โปรแกรมใช้ FXC ที่มีใน Windows อยู่แล้ว หากต้องการทดสอบ DXC ให้ตั้ง `WGPU_DX12_COMPILER` เป็น `dxc` หรือ `auto`
 
 ### macOS
 
-| Build | File | Notes |
-|---|---|---|
-| App, universal (Apple silicon + Intel) | `ppt4me-<ver>-macos-universal.dmg` | Signed and notarized |
-| Command-line tool, universal | `ppt4me-cli-<ver>-macos-universal.zip` | Signed and notarized |
+| รายการ | ชื่อไฟล์ |
+|---|---|
+| แอป Universal สำหรับ Apple silicon และ Intel | `ppt4me-<ver>-macos-universal.dmg` |
+| CLI แบบ Universal | `ppt4me-cli-<ver>-macos-universal.zip` |
+
+ต้นทางรองรับการลงลายเซ็นและ notarization สำหรับแพ็กเกจ macOS
 
 ### Linux
 
-| Format | x86_64 | aarch64 (ARM64) | Notes |
-|---|---|---|---|
-| AppImage | `ppt4me-<ver>-linux-x86_64.AppImage` | `ppt4me-<ver>-linux-aarch64.AppImage` | Runs anywhere; updates itself with [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (`.zsync` files) |
-| Flatpak | `ppt4me-<ver>-linux-x86_64.flatpak` | `ppt4me-<ver>-linux-aarch64.flatpak` | Sandboxed; `flatpak install --user <file>` |
-| Debian/Ubuntu | `ppt4me-<ver>-linux-x86_64.deb` | `ppt4me-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `ppt4me-<ver>-linux-x86_64.rpm` | `ppt4me-<ver>-linux-aarch64.rpm` | |
-| Tarball | `ppt4me-<ver>-linux-x86_64.tar.gz` | `ppt4me-<ver>-linux-aarch64.tar.gz` | Unpack anywhere |
+| รูปแบบ | x86_64 | aarch64 (ARM64) |
+|---|---|---|
+| AppImage | `ppt4me-<ver>-linux-x86_64.AppImage` | `ppt4me-<ver>-linux-aarch64.AppImage` |
+| Flatpak | `ppt4me-<ver>-linux-x86_64.flatpak` | `ppt4me-<ver>-linux-aarch64.flatpak` |
+| Debian/Ubuntu | `ppt4me-<ver>-linux-x86_64.deb` | `ppt4me-<ver>-linux-aarch64.deb` |
+| Fedora/RHEL/openSUSE | `ppt4me-<ver>-linux-x86_64.rpm` | `ppt4me-<ver>-linux-aarch64.rpm` |
+| Tarball | `ppt4me-<ver>-linux-x86_64.tar.gz` | `ppt4me-<ver>-linux-aarch64.tar.gz` |
 
-RISC-V 64 (riscv64): `ppt4me-<ver>-linux-riscv64.tar.gz`, a tarball only (cross-compiled; needs glibc 2.39+, e.g. Ubuntu 24.04+).
+AppImage ใช้ไฟล์ `.zsync` กับ AppImageUpdate ได้ และ Flatpak ติดตั้งด้วย `flatpak install --user <file>` เป้าหมาย RISC‑V 64 ใช้ tarball `ppt4me-<ver>-linux-riscv64.tar.gz` ที่ต้องมี glibc 2.39 ขึ้นไป [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)
 
-**Runtime libraries.** The window-system, GPU and file-dialog libraries DeckCraft needs are opened
-when the app starts (`dlopen` through `x11-dl`, `xkbcommon-dl`, `ash`, `glutin` and `rfd`) instead
-of being linked in, so `ldd` shows none of them: an install that satisfies the linked dependencies
-can still fail at start-up with a loader error and no hint of what to install. Only
-`libasound.so.2` (slide-show sound) is a hard link-time dependency, and only of the `deckcraft`
-GUI — `deckcraft-cli` uses neither sound nor a display. The `.deb` and `.rpm` declare the set in
-`packaging/linux/nfpm.yaml`; a tarball install or a musl system has to provide it itself:
+ไลบรารีระบบหน้าต่าง GPU และกล่องเลือกไฟล์จะถูกโหลดระหว่างรันผ่าน `x11-dl`, `xkbcommon-dl`, `ash`, `glutin` และ `rfd` ผลจาก `ldd` จึงแสดงได้เพียงส่วนที่ลิงก์โดยตรง เช่น `libasound.so.2` สำหรับเสียงของตัวแก้ไข CLI ทำงานได้โดยไม่ต้องใช้จอหรือเสียง ตัวติดตั้ง DEB และ RPM ระบุไลบรารีเหล่านี้ไว้ ส่วนการแตก tarball ต้องเตรียมเอง [รายการ dependency](packaging/linux/nfpm.yaml)
+
+ตัวอย่างชื่อแพ็กเกจบน Alpine v3.22 สำหรับผู้ที่ build จากซอร์สบน musl
 
 ```sh
 apk add libx11 libxcursor libxrandr libxi libxkbcommon xkeyboard-config \
@@ -238,101 +210,57 @@ apk add libx11 libxcursor libxrandr libxi libxkbcommon xkeyboard-config \
         xdg-desktop-portal
 ```
 
-Alpine Linux `v3.22` names above; Void's musl variant uses the same `/lib/ld-musl-x86_64.so.1`
-loader and the same libraries as `libX11 libXcursor libXrandr libXi libxkbcommon xkeyboard-config
-wayland alsa-lib vulkan-loader mesa xdg-desktop-portal`. There is no musl build among the release
-artifacts yet — this is what a build from source on musl needs at run time, and what a future musl
-artifact will need (#954).
+- สำหรับ VM ใช้ `mesa-vulkan-swrast` เป็น Vulkan แบบซอฟต์แวร์ หากมี GPU ให้ใช้ไดรเวอร์ที่ตรงกับอุปกรณ์ โปรแกรมยังใช้ Mesa GL ได้เมื่อไม่มี Vulkan แต่อาจช้าลง
+- กล่องเปิดและบันทึกไฟล์ใช้ `xdg-desktop-portal` กับ backend อย่าง `-gtk` หรือ `-kde` บน wlroots ที่ใช้ `-wlr` สามารถติดตั้ง `zenity` สำหรับกล่องเลือกไฟล์ ส่วน `xkeyboard-config` ให้ข้อมูลแป้นพิมพ์ XKB
+- Void Linux แบบ musl ใช้ตัวโหลด `/lib/ld-musl-x86_64.so.1` และแพ็กเกจเทียบเท่า เช่น `libX11 libXcursor libXrandr libXi libxkbcommon xkeyboard-config wayland alsa-lib vulkan-loader mesa xdg-desktop-portal`
+- การ build บน Alpine ต้องมี `build-base pkgconf alsa-lib-dev` เพิ่มเติม โปรแกรมอ่านฟอนต์จาก `/usr/share/fonts` และมีฟอนต์สำหรับงานนำเสนอที่ฝังมาในแอป
 
-- `mesa-vulkan-swrast` is the software Vulkan driver: it runs anywhere, VMs and containers
-  included. On a real GPU install your vendor's driver instead (`mesa-vulkan-intel`,
-  `mesa-vulkan-ati`, `mesa-vulkan-nouveau`, …).
-- Without Vulkan the app falls back to CPU rendering through Mesa's GL drivers. It works, but
-  slowly — a driver limit, not a DeckCraft bug.
-- `xdg-desktop-portal` (with `xdg-desktop-portal-gtk` or `-kde`; `-wlr` has no file chooser, so
-  on wlroots compositors install `zenity`) is what the Open and Save dialogs talk to; `xkeyboard-config` holds the XKB keyboard data `libxkbcommon` reads.
-- fontconfig and freetype are not needed: DeckCraft reads `/usr/share/fonts` itself and embeds its
-  presentation fonts.
+### FreeBSD และเว็บ
 
-Building from source on musl also needs `build-base pkgconf alsa-lib-dev` (`alsa-lib-dev` is the
-ALSA headers).
-
-### FreeBSD
-
-| Build | File |
+| เป้าหมาย | รูปแบบไฟล์ |
 |---|---|
-| x86_64 | `ppt4me-<ver>-freebsd-x86_64.tar.gz` |
+| FreeBSD x86_64 | `ppt4me-<ver>-freebsd-x86_64.tar.gz` |
+| เว็บ WebAssembly | `ppt4me-web-<ver>.zip` สำหรับนำไปโฮสต์บนเซิร์ฟเวอร์ไฟล์สแตติก |
 
-### Web (WebAssembly)
+เปิดเว็บแอปได้จาก GitHub Pages [ppt4Me บนเว็บ](https://veevie55.github.io/ppt4me/) · [คู่มือโฮสต์เว็บ](packaging/web/README.md)
 
-| Build | File | Notes |
-|---|---|---|
-| Static site | `ppt4me-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
+<a name="the-crafting-apps"></a>
 
-## The Crafting Apps
+## เครื่องมือสร้างสรรค์ของ ArtCraft
 
-DeckCraft is one of the **Crafting Apps**: free, open-source creative tools from the
-[ArtCraft](https://getartcraft.com/) team, each written from scratch in Rust and each able to
-stand on its own.
+DeckCraft เป็นหนึ่งในเครื่องมือสร้างสรรค์โอเพนซอร์สที่ทีม ArtCraft พัฒนาด้วย Rust แต่ละโปรแกรมใช้งานได้แยกกัน [รวมแอป ArtCraft](https://getartcraft.com/apps)
 
-| | App | What it's for | Code | Learn more |
-|:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://getartcraft.com/apps/photocraft) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://getartcraft.com/apps/vectorcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://getartcraft.com/apps/filmcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://getartcraft.com/apps/lightcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://getartcraft.com/apps/pdfcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://getartcraft.com/apps/effectcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://getartcraft.com/apps/designcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://getartcraft.com/apps/figcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://getartcraft.com/apps/wordcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://getartcraft.com/apps/soundcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://getartcraft.com/apps/deckcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://getartcraft.com/apps/cadcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://getartcraft.com/apps/gridcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://getartcraft.com/apps/texturecraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://getartcraft.com/apps/craft-anything) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
+| แอป | ใช้ทำอะไร | โค้ด | เว็บไซต์ |
+|---|---|---|---|
+| PhotoCraft | แก้ไขรูปภาพด้วยเลเยอร์ มาสก์ ข้อความ และไฟล์ PSD | [GitHub](https://github.com/storytold/photocraft) | [เว็บไซต์](https://getartcraft.com/apps/photocraft) |
+| VectorCraft | วาดภาพประกอบเวกเตอร์ | [GitHub](https://github.com/storytold/vectorcraft) | [เว็บไซต์](https://getartcraft.com/apps/vectorcraft) |
+| FilmCraft | ตัดต่อวิดีโอ ปรับสี และจัดการเสียง | [GitHub](https://github.com/storytold/filmcraft) | [เว็บไซต์](https://getartcraft.com/apps/filmcraft) |
+| LightCraft | จัดคลังรูปภาพและประมวลผลไฟล์ RAW | [GitHub](https://github.com/storytold/lightcraft) | [เว็บไซต์](https://getartcraft.com/apps/lightcraft) |
+| PdfCraft | อ่าน จัดระเบียบ และปกป้องไฟล์ PDF | [GitHub](https://github.com/storytold/pdfcraft) | [เว็บไซต์](https://getartcraft.com/apps/pdfcraft) |
+| EffectCraft | สร้างโมชั่นกราฟิกและเอฟเฟกต์ภาพ | [GitHub](https://github.com/storytold/effectcraft) | [เว็บไซต์](https://getartcraft.com/apps/effectcraft) |
+| DesignCraft | จัดหน้าและเตรียมงานสิ่งพิมพ์ | [GitHub](https://github.com/storytold/designcraft) | [เว็บไซต์](https://getartcraft.com/apps/designcraft) |
+| FigCraft | ออกแบบหน้าจอและต้นแบบ | [GitHub](https://github.com/storytold/figcraft) | [เว็บไซต์](https://getartcraft.com/apps/figcraft) |
+| WordCraft | จัดทำเอกสารและประมวลผลคำ | [GitHub](https://github.com/storytold/wordcraft) | [เว็บไซต์](https://getartcraft.com/apps/wordcraft) |
+| SoundCraft | บันทึกและแก้ไขเสียง | [GitHub](https://github.com/storytold/soundcraft) | [เว็บไซต์](https://getartcraft.com/apps/soundcraft) |
+| DeckCraft | สร้างสไลด์และงานนำเสนอ | [GitHub](https://github.com/storytold/deckcraft) | [เว็บไซต์](https://getartcraft.com/apps/deckcraft) |
+| CADCraft | ออกแบบโดยใช้คอมพิวเตอร์ช่วย | [GitHub](https://github.com/storytold/cadcraft) | [เว็บไซต์](https://getartcraft.com/apps/cadcraft) |
+| GridCraft | ทำงานกับสเปรดชีตและข้อมูล | [GitHub](https://github.com/storytold/gridcraft) | [เว็บไซต์](https://getartcraft.com/apps/gridcraft) |
+| TextureCraft | ระบายพื้นผิว 3 มิติ | [GitHub](https://github.com/storytold/texturecraft) | [เว็บไซต์](https://getartcraft.com/apps/texturecraft) |
+| Craft Anything | ศึกษาการทำงานของซอฟต์แวร์และสร้างเครื่องมือของตนเอง | [GitHub](https://github.com/storytold/craft-anything) | [เว็บไซต์](https://getartcraft.com/apps/craft-anything) |
+| SolidCraft | ออกแบบ CAD 3 มิติแบบพาราเมตริก โดยชุมชน Tangency Labs | [GitHub](https://github.com/tangency-labs/solidcraft) | |
 
-And [**ArtCraft**](https://getartcraft.com/) itself, our AI image and video studio for artists who want real control.
+ArtCraft ยังมีสตูดิโอสร้างภาพและวิดีโอด้วย AI สำหรับศิลปิน ชุมชน Discord เปิดให้ผู้ที่ทำงานสร้างสรรค์ทุกแขนงแชร์งาน ถามคำถาม แจ้งปัญหา และเสนอฟีเจอร์ [สตูดิโอ ArtCraft](https://getartcraft.com/) · [Discord](https://discord.gg/artcraft)
 
-<br>
+<a name="license-and-credits"></a>
 
-<p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
+## สัญญาอนุญาตและเครดิต
 
-<h3 align="center">Come make things with us</h3>
+DeckCraft ใช้สัญญาอนุญาตแบบคู่ ผู้ใช้เลือก [MIT](LICENSE-MIT) หรือ [Apache-2.0](LICENSE-APACHE) ได้ ลิขสิทธิ์ © 2026 ทีม ArtCraft และผู้ร่วมพัฒนา DeckCraft รายการประกาศที่ต้องเก็บไว้ระบุใน [NOTICE](NOTICE)
 
-<p align="center">
-  Our Discord is where artists of every kind hang out: people who paint, shoot, draw, cut film,
-  set type, and people still figuring out what they like to make. Share what you're working on,
-  ask for help, tell us what's broken, or tell us what you wish these tools could do.
-  Whatever your medium and however long you've been at it, you're welcome here.
-</p>
+ฟอนต์ ไอคอน รูปภาพ และทรัพยากรที่รวมมากับโปรแกรมมีสัญญาอนุญาตของตนเอง ธีม เค้าโครง รูปร่าง ไอคอน และสไลด์ตัวอย่างของ DeckCraft เป็นงานที่สร้างขึ้นสำหรับโครงการ รวมถึงส่วนที่สร้างจากโค้ด
+
+ชื่อ เครื่องหมายคำ และโลโก้ ArtCraft เป็นเครื่องหมายการค้าของทีม ArtCraft และอยู่นอกขอบเขตสัญญาอนุญาตของโค้ด ใช้ได้ในรูปเดิมในบริบทของ repo และ DeckCraft ต้นทางเท่านั้น โครงการ fork และฉบับดัดแปลงต้องนำเครื่องหมายเหล่านั้นออก
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
-  <a href="https://getartcraft.com/">getartcraft.com</a> ·
-  <a href="https://getartcraft.com/apps">The Crafting Apps</a> ·
-  <a href="https://getartcraft.com/apps/deckcraft">DeckCraft</a>
-</p>
-
-## License and credits
-
-DeckCraft is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 ArtCraft Team and the DeckCraft contributors. Required notices are in [NOTICE](NOTICE).
-
-Bundled fonts, icons, images and other assets keep their own open licenses.
-
-DeckCraft's themes, layouts, shape geometry, icons and sample decks are original work, drawn or
-generated in code; no proprietary artwork, fonts, themes or templates are used.
-
-The ArtCraft name, wordmark and logos are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
-part of this repository and DeckCraft.
-Forks and modified versions must remove them.
-
-<p align="center">
-  <sub>Made by the <a href="https://getartcraft.com/">ArtCraft</a> team and community.</sub>
+  <sub>พัฒนาโดยทีมและชุมชน <a href="https://getartcraft.com/">ArtCraft</a></sub>
 </p>
