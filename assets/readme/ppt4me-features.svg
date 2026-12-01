@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1240" viewBox="0 0 1440 1240" role="img" aria-labelledby="title desc">
+<title id="title">ppt4Me — 9 ฟีเจอร์สำหรับงานนำเสนอ</title>
+<desc id="desc">สรุปฟีเจอร์ 9 หมวด ตั้งแต่จัดโครงสร้างสไลด์ วาดและจัดรูปแบบ เขียนข้อความ ภาษาไทย เพิ่มสื่อและข้อมูล นำเสนอ เปิดบันทึกและส่งออก ทำงานอัตโนมัติ และเปิดไฟล์จากคลาวด์ Google Drive และ OneDrive</desc>
+<defs><style>text{font-family:Sarabun,"Noto Sans Thai","Noto Sans",Leelawadee UI,Tahoma,sans-serif;fill:#242424}.bg{fill:#f5f5f5;stroke:#e3e3e3}.band{fill:#9a3a1f}.card{fill:#fff;stroke:#e3e3e3}.body{font-size:21px}.muted{fill:#5c5c5c}.ink{fill:#9a3a1f}.accent{fill:#d95a1a}.rule{stroke:#e1e1e1}.tile{fill:#fdf3d2}.icon{fill:none;stroke:#9a3a1f;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.thai-icon{fill:#9a3a1f;font-size:28px;font-weight:600}.white{fill:#fffffe}.gold{fill:#ffcb2e}.card-title{font-size:25px;font-weight:600}.eyebrow{font-size:14px;letter-spacing:1.4px;font-weight:600}.num{font-size:15px;font-weight:600}.badge-bg{fill:#fceaB0}.footer{font-size:17px}.heading{font-size:52px;font-weight:600}.subtitle{font-size:22px}.header-note{font-size:17px}.stat-label{font-size:15px;font-weight:600;letter-spacing:1px}
+@media (prefers-color-scheme:dark){text{fill:#eee}.bg{fill:#262626;stroke:#444}.band{fill:#6b2915}.card{fill:#333;stroke:#444}.muted{fill:#bbb}.ink{fill:#f58a4b}.accent{fill:#f26b1d}.rule{stroke:#484848}.tile,.badge-bg{fill:#4d421c}.icon{stroke:#ffcb2e}.thai-icon{fill:#ffcb2e}}</style></defs>
+<rect x="1" y="1" width="1438" height="1238" rx="24" class="bg"/>
+<path d="M24 2H1416Q1438 2 1438 24V178H2V24Q2 2 24 2Z" class="band"/>
+<rect x="2" y="174" width="1436" height="4" class="gold"/>
+<g transform="translate(36 35) scale(.205)"><rect x="16" y="16" width="480" height="480" rx="111.84" fill="#f26b1d"/><rect x="246" y="330" width="20" height="110" fill="#0b0b0c"/><rect x="176" y="430" width="160" height="18" fill="#0b0b0c"/><rect x="86" y="96" width="340" height="244" rx="14.64" fill="#efe9dc" stroke="#0b0b0c" stroke-width="12"/><rect x="126" y="136" width="170" height="20" fill="#0b0b0c"/><rect x="136" y="236" width="46" height="70" fill="#f26b1d"/><rect x="202" y="196" width="46" height="110" fill="#0b0b0c"/><rect x="268" y="166" width="46" height="140" fill="#f26b1d"/><circle cx="364" cy="178" r="28" fill="#0b0b0c"/></g>
+<text x="164" y="75" class="heading white">ppt4Me <tspan class="gold">/</tspan> 9 ฟีเจอร์</text>
+<text x="166" y="116" class="subtitle white">ออกแบบสไลด์ • นำเสนอ • ทำงานอัตโนมัติ • เปิดไฟล์จากคลาวด์</text>
+<text x="166" y="146" class="header-note white">โปรแกรมโอเพนซอร์สสำหรับงานนำเสนอ พัฒนาด้วย Rust</text>
+<rect x="1185" y="39" width="219" height="35" rx="17.5" class="gold"/>
+<text x="1294.5" y="62" text-anchor="middle" fill="#242424" style="fill:#242424;font-size:16px;font-weight:600">ALPHA · OPEN SOURCE</text>
+<text x="1404" y="111" text-anchor="end" class="white header-note">Based on DeckCraft</text>
+<text x="1404" y="141" text-anchor="end" class="white header-note">veevie55/ppt4me</text>
+<g transform="translate(36 202)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="7" width="38" height="30" rx="3"/><path d="M5 15H43M18 15V37M23 22H37M23 28H32"/></g>
+<text x="89" y="43" class="card-title">จัดโครงสร้างงานนำเสนอ</text>
+<text x="89" y="67" class="eyebrow muted">SLIDE STRUCTURE</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">01</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">เค้าโครง 11 แบบ · ธีม 8 แบบ</text>
+<text x="40" y="154" class="body">แม่แบบและชุดสี / ฟอนต์</text>
+<circle cx="26" cy="184" r="3.5" class="accent"/>
+<text x="40" y="191" class="body">หมวดสไลด์ บันทึกย่อ ความคิดเห็น</text>
+<circle cx="26" cy="221" r="3.5" class="accent"/>
+<text x="40" y="228" class="body">หัว–ท้ายกระดาษ และขนาดสไลด์</text>
+<text x="40" y="259" class="body">กำหนดเอง</text>
+</g>
+<g transform="translate(498 202)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="8" width="24" height="24" rx="3"/><circle cx="33" cy="28" r="11"/><path d="M7 42L19 35M35 6L43 14M39 10V4M39 10H45"/></g>
+<text x="89" y="43" class="card-title">วาดและจัดรูปแบบ</text>
+<text x="89" y="67" class="eyebrow muted">SHAPES &amp; DESIGN</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">02</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">รูปร่าง 150+ แบบ · เส้นเชื่อม</text>
+<text x="40" y="154" class="body">วาดอิสระและเส้นโค้ง</text>
+<circle cx="26" cy="184" r="3.5" class="accent"/>
+<text x="40" y="191" class="body">รวม แยก ตัดส่วนทับซ้อน ลบรูป</text>
+<circle cx="26" cy="221" r="3.5" class="accent"/>
+<text x="40" y="228" class="body">ไล่สี ลวดลาย ภาพเติม เส้นประ</text>
+<text x="40" y="259" class="body">หัวลูกศร เงา เรืองแสง สะท้อน</text>
+</g>
+<g transform="translate(960 202)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><path d="M6 9H29M17.5 9V32M10 32H25M32 17H43M32 24H43M32 31H43M6 41H43"/></g>
+<text x="89" y="43" class="card-title">เขียนข้อความ</text>
+<text x="89" y="67" class="eyebrow muted">TEXT &amp; TYPOGRAPHY</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">03</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">แก้ไขข้อความ ฟอนต์ และย่อหน้า</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">รายการหัวข้อย่อย / ลำดับเลข</text>
+<text x="40" y="191" class="body">จัดคอลัมน์และปรับขนาดอัตโนมัติ</text>
+<circle cx="26" cy="221" r="3.5" class="accent"/>
+<text x="40" y="228" class="body">ข้อความแนวตั้ง ฟิลด์</text>
+<text x="40" y="259" class="body">และไฮเปอร์ลิงก์</text>
+</g>
+<g transform="translate(36 516)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M12 36H36"/><text x="24" y="30" text-anchor="middle" class="thai-icon" stroke="none">ก</text></g>
+<text x="89" y="43" class="card-title">ทำงานกับภาษาไทย</text>
+<text x="89" y="67" class="eyebrow muted">THAI LANGUAGE</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">04</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">ส่วนติดต่อผู้ใช้ภาษาไทย</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">ฟอนต์สำรองสำหรับอักษรไทย</text>
+<circle cx="26" cy="190" r="3.5" class="accent"/>
+<text x="40" y="197" class="body">รองรับการจัดข้อความ</text>
+<text x="40" y="228" class="body">แบบกระจายอักษรไทย</text>
+</g>
+<g transform="translate(498 516)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="7" width="38" height="34" rx="4"/><path d="M5 32L16 20L24 28L30 22L43 34M29 15H36M9 41V45M39 41V45"/><circle cx="16" cy="15" r="3"/></g>
+<text x="89" y="43" class="card-title">เพิ่มสื่อและข้อมูล</text>
+<text x="89" y="67" class="eyebrow muted">MEDIA &amp; DATA</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">05</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">ครอบตัดและปรับภาพ · ตาราง</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">กราฟและ SmartArt เบื้องต้น</text>
+<circle cx="26" cy="190" r="3.5" class="accent"/>
+<text x="40" y="197" class="body">เสียง MP3, AAC, FLAC, ALAC,</text>
+<text x="40" y="228" class="body">Ogg, Opus, WAV, AIFF</text>
+<circle cx="26" cy="258" r="3.5" class="accent"/>
+<text x="40" y="265" class="body">วิดีโอ H.264, HEVC, VP9, AV1</text>
+</g>
+<g transform="translate(960 516)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M20 14L30 20.5L20 27Z M24 34V43M15 43H33"/></g>
+<text x="89" y="43" class="card-title">นำเสนอ</text>
+<text x="89" y="67" class="eyebrow muted">PRESENT &amp; ANIMATE</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">06</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">เต็มจอ · มุมมองผู้นำเสนอ</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">ปากกา ซ้อมจับเวลา และเล่นสื่อ</text>
+<circle cx="26" cy="190" r="3.5" class="accent"/>
+<text x="40" y="197" class="body">เปลี่ยนสไลด์แบบ Morph</text>
+<circle cx="26" cy="227" r="3.5" class="accent"/>
+<text x="40" y="234" class="body">แอนิเมชันเข้า / เน้น / ออก</text>
+<text x="40" y="265" class="body">ตามเส้นทางหรือทีละย่อหน้า</text>
+</g>
+<g transform="translate(36 830)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><path d="M12 5H28L38 15V43H12Z M28 5V15H38M18 23H31M18 30H28M18 37H26"/><path d="M30 32H44M39 27L44 32L39 37"/></g>
+<text x="89" y="43" class="card-title">เปิด บันทึก และส่งออก</text>
+<text x="89" y="67" class="eyebrow muted">FILES &amp; EXPORT</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">07</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">เปิด / บันทึก .deckcraft และ .pptx</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">นำเข้า .ppt / .pot / .pps (97–2003)</text>
+<circle cx="26" cy="190" r="3.5" class="accent"/>
+<text x="40" y="197" class="body">PDF เลือกข้อความได้ · PNG, JPEG</text>
+<text x="40" y="228" class="body">GIF เคลื่อนไหว · โครงร่างข้อความ</text>
+<circle cx="26" cy="258" r="3.5" class="accent"/>
+<text x="40" y="265" class="body">กู้คืนงานด้วย AutoRecover</text>
+</g>
+<g transform="translate(498 830)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="8" width="38" height="32" rx="4"/><path d="M12 17L19 24L12 31M24 31H35M5 13H43"/></g>
+<text x="89" y="43" class="card-title">ทำงานอัตโนมัติ</text>
+<text x="89" y="67" class="eyebrow muted">AUTOMATION &amp; MCP</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">08</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">คลังคำสั่งมากกว่า 200 รายการ</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">รองรับ Undo สำหรับคำสั่งแก้ไข</text>
+<circle cx="26" cy="190" r="3.5" class="accent"/>
+<text x="40" y="197" class="body">เรียกใช้ผ่าน CLI, JSON และ MCP</text>
+<circle cx="26" cy="227" r="3.5" class="accent"/>
+<text x="40" y="234" class="body">ควบคุมงานด้วยสคริปต์และ AI</text>
+</g>
+<g transform="translate(960 830)">
+<rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
+<g transform="translate(26 24) scale(.92)" class="icon"><path d="M13 29H35A9 9 0 0 0 36 11A13 13 0 0 0 12 11A9 9 0 0 0 13 29ZM24 23V42M17 35L24 42L31 35"/></g>
+<text x="89" y="43" class="card-title">เปิดไฟล์จากคลาวด์</text>
+<text x="89" y="67" class="eyebrow muted">CLOUD STORAGE</text>
+<rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
+<text x="412" y="37" text-anchor="middle" class="num ink">09</text>
+<path d="M20 89H424" class="rule"/>
+<circle cx="26" cy="116" r="3.5" class="accent"/>
+<text x="40" y="123" class="body">Google Drive และ OneDrive</text>
+<circle cx="26" cy="153" r="3.5" class="accent"/>
+<text x="40" y="160" class="body">วางลิงก์แชร์จาก File › Open</text>
+<circle cx="26" cy="190" r="3.5" class="accent"/>
+<text x="40" y="197" class="body">ยืนยันตัวตนผ่าน OAuth เมื่อจำเป็น</text>
+<circle cx="26" cy="227" r="3.5" class="accent"/>
+<text x="40" y="234" class="body">ดาวน์โหลดมาแก้ไขใน ppt4Me</text>
+<text x="40" y="265" class="body">และบันทึกสำเนาในเครื่อง</text>
+</g>
+<path d="M36 1168H1404" class="rule"/>
+<text x="36" y="1201" class="footer muted">สรุปจาก README ของ ppt4Me และแผนภาพ Cloud Storage ที่แนบมา • ฟีเจอร์อยู่ในระยะอัลฟา</text>
+<text x="1404" y="1201" text-anchor="end" class="footer ink" font-weight="600">github.com/veevie55/ppt4me</text>
+</svg>
