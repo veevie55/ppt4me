@@ -172,6 +172,10 @@ jobs:
           wix extension add -g WixToolset.UI.wixext/5.0.2
           wix extension add -g WixToolset.Util.wixext/5.0.2
 
+      - name: Validate x86 installer metadata
+        shell: pwsh
+        run: ./packaging/windows/test-install-policy.ps1 -OutputDirectory "${{ runner.temp }}/ppt4me-msi-policy" -Architectures x86
+
       - name: Build MSI and portable ZIP
         shell: pwsh
         run: pwsh packaging/windows/package.ps1 -Arch x86

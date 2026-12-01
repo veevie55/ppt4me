@@ -77,5 +77,6 @@
       "[#DeckcraftExe]"
     ]
   ],
+  "installDirRegistryKey": "Software\\DeckCraft",
   "mode": "dualScope"
 }
