@@ -1,0 +1,278 @@
+name: Release
+run-name: "Release ${{ inputs.version }} · ${{ inputs.ref }}"
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number, e.g. 1.2.0 or 1.2.0-rc.1 (tag v<version>; --version; About and file names as chosen)'
+        required: true
+        type: string
+      ref:
+        description: 'Source: main (latest code), a branch, a tag, or a full 64-character SHA-256 commit'
+        required: true
+        type: string
+        default: main
+      windows:
+        description: 'Windows builds (MSI, portable ZIP each)'
+        type: choice
+        default: x86
+        options:
+          - x86
+          - none
+      linux:
+        description: 'Build Linux x86_64 (AppImage, DEB, RPM, tar.gz)'
+        type: boolean
+        default: true
+      file-name:
+        description: 'Download file names: ppt4me-<version>-..., ppt4me-<version>-<commit>-..., ppt4me-<commit>-... or ppt4me-... (none)'
+        type: choice
+        default: version
+        options:
+          - version
+          - version-commit
+          - commit
+          - none
+      about:
+        description: 'Line under the name in About: Version <version> (<commit>), Version <version>, Commit <commit>, or nothing (none)'
+        type: choice
+        default: version-commit
+        options:
+          - version-commit
+          - version
+          - commit
+          - none
+      replace-existing:
+        description: 'Replace an existing release for this version after all requested builds succeed'
+        required: false
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.check.outputs.sha }}
+      version: ${{ steps.check.outputs.version }}
+      tag: ${{ steps.check.outputs.tag }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+      windows-arches: ${{ steps.check.outputs.windows-arches }}
+    steps:
+      - name: Configure Git for the repository object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out the selected source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Select the requested source ref
+        env:
+          REQUESTED_REF: ${{ inputs.ref }}
+        run: bash tools/checkout-source-ref.sh "$REQUESTED_REF"
+      - name: Check the version, the targets and that the tag is free
+        id: check
+        shell: bash
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          WINDOWS: ${{ inputs.windows }}
+          OTHER_TARGET: ${{ inputs.linux }}
+          FILE_NAME: ${{ inputs.file-name }}
+          ABOUT: ${{ inputs.about }}
+          REPLACE_EXISTING: ${{ inputs.replace-existing }}
+        run: |
+          version="${REQUESTED_VERSION#v}"
+          semver='^(0|[1-9][0-9]{0,17})\.(0|[1-9][0-9]{0,17})\.(0|[1-9][0-9]{0,17})(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if [ "${#version}" -gt 64 ] || ! [[ "$version" =~ $semver ]]; then
+            echo '::error::version must be SemVer with numeric components up to 18 digits, e.g. 1.2.3 or 1.2.3-rc.1'
+            exit 1
+          fi
+          if [ "$WINDOWS" != none ] && {
+            [ "${BASH_REMATCH[1]}" -gt 255 ] || [ "${BASH_REMATCH[2]}" -gt 255 ] || [ "${BASH_REMATCH[3]}" -gt 65535 ];
+          }; then
+            echo '::error::Windows MSI ProductVersion requires major and minor up to 255 and patch up to 65535; choose Windows: none for a larger version'
+            exit 1
+          fi
+          case "$WINDOWS" in
+            'x86' | 'none') ;;
+            *) echo '::error::windows must be one of the listed choices'; exit 1 ;;
+          esac
+          if [ "$WINDOWS" = none ] && [ "$OTHER_TARGET" != true ]; then
+            echo '::error::choose at least one platform to build'
+            exit 1
+          fi
+          for choice in "file-name=$FILE_NAME" "about=$ABOUT"; do
+            case "${choice#*=}" in
+              version | version-commit | commit | none) ;;
+              *) echo "::error::${choice%%=*} must be version, version-commit, commit or none"; exit 1 ;;
+            esac
+          done
+          case "$version" in
+            *-*) prerelease=true ;;
+            *) prerelease=false ;;
+          esac
+          tag="v$version"
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --silent 2>/dev/null; then
+            if [ "$REPLACE_EXISTING" != true ] || ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --silent 2>/dev/null; then
+              echo "::error::tag $tag already exists; choose another version or request replace-existing"
+              exit 1
+            fi
+          elif gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --silent 2>/dev/null; then
+            echo "::error::a Release for $tag exists without its tag; repair it before publishing"
+            exit 1
+          fi
+          commit=$(git rev-parse HEAD)
+          {
+            printf 'sha=%s\n' "$commit"
+            printf 'version=%s\n' "$version"
+            printf 'tag=%s\n' "$tag"
+            printf 'prerelease=%s\n' "$prerelease"
+            if [ "$WINDOWS" = none ]; then
+              printf 'windows-arches=[]\n'
+            else
+              printf 'windows-arches=["%s"]\n' "${WINDOWS//, /\",\"}"
+            fi
+          } >> "$GITHUB_OUTPUT"
+          printf "### Release %s\n\nSource commit: \`%s\`\n\nWindows: %s\n\nFile names: %s\n\nAbout: %s\n\nPre-release: %s\n\nCode signing: %s\n" \
+            "$tag" "$commit" "$WINDOWS" "$FILE_NAME" "$ABOUT" "$prerelease" "${CODE_SIGNING:-false}" >> "$GITHUB_STEP_SUMMARY"
+  windows-x86:
+    needs: prepare
+    if: contains(inputs.windows, 'x86')
+    uses: ./.github/workflows/build-windows-x86.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+      version: ${{ needs.prepare.outputs.version }}
+      file-name: ${{ inputs.file-name }}
+      about: ${{ inputs.about }}
+  linux:
+    needs: prepare
+    if: inputs.linux
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+      version: ${{ needs.prepare.outputs.version }}
+      file-name: ${{ inputs.file-name }}
+      about: ${{ inputs.about }}
+  publish:
+    needs: [prepare, windows-x86, linux]
+    if: >-
+      always() && needs.prepare.result == 'success' &&
+      (inputs.windows != 'none' || inputs.linux) &&
+      (inputs.windows == 'none' || needs.windows-x86.result == 'success') &&
+      (!inputs.linux || needs.linux.result == 'success') &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Configure Git for the repository object format
+        run: git config --global init.defaultObjectFormat sha256
+
+      - name: Check out the release tools (this workflow's revision)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          path: workflow
+          persist-credentials: false
+      - name: Check out the released source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          path: source
+          persist-credentials: false
+      - name: Select the released source commit
+        env:
+          SHA: ${{ needs.prepare.outputs.sha }}
+        run: bash workflow/tools/checkout-source-ref.sh "$SHA" source
+      - name: Download the build artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: artifacts
+          pattern: ppt4me-*-${{ needs.prepare.outputs.sha }}
+      - name: Collect the release files
+        shell: bash
+        env:
+          SHA: ${{ needs.prepare.outputs.sha }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          WINDOWS: ${{ inputs.windows }}
+          LINUX: ${{ inputs.linux }}
+        run: |
+          mkdir -p release
+          targets=()
+          for arch in x86 x64 arm64; do
+            if [[ "$WINDOWS" == *"$arch"* ]]; then targets+=("windows-$arch"); fi
+          done
+          if [ "$LINUX" = true ]; then targets+=(linux-x86_64); fi
+          for target in "${targets[@]}"; do
+            dir="artifacts/ppt4me-$target-$SHA/"
+            if [ ! -d "$dir" ]; then
+              echo "::error::Missing release artifact for $target"
+              exit 1
+            fi
+            if [ "$(tr -d '\r\n' < "$dir/SOURCE_COMMIT.txt")" != "$SHA" ]; then
+              echo "::error::$dir was not built from $SHA"
+              exit 1
+            fi
+            if [ "$(tr -d '\r\n' < "$dir/VERSION.txt")" != "$VERSION" ]; then
+              echo "::error::$dir does not carry version $VERSION"
+              exit 1
+            fi
+            for file in "$dir"*; do
+              name=$(basename "$file")
+              case "$name" in
+                SOURCE_COMMIT.txt | VERSION.txt) continue ;;
+                BINARY_INFO.txt) build=$(basename "$dir"); build=${build#ppt4me-}; name="BINARY_INFO-${build%-"$SHA"}.txt" ;;
+              esac
+              if [ -e "release/$name" ]; then
+                echo "::error::two builds produced $name"
+                exit 1
+              fi
+              cp "$file" "release/$name"
+            done
+          done
+          if [ -z "$(ls -A release)" ]; then
+            echo '::error::no build files to release'
+            exit 1
+          fi
+          printf '%s\n' "$SHA" > release/SOURCE_COMMIT.txt
+          (cd release && sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS.txt" && mv "$RUNNER_TEMP/SHA256SUMS.txt" SHA256SUMS.txt)
+          ls -l release
+      - name: Write the release notes
+        shell: bash
+        env:
+          SHA: ${{ needs.prepare.outputs.sha }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          python3 workflow/tools/release_notes.py "$SHA" "$RUNNER_TEMP/notes.md" \
+            --repo "$GITHUB_REPOSITORY" --server "$GITHUB_SERVER_URL" --commit "$SHA" \
+            --unreleased-as "$VERSION · ${SHA:0:8}"
+          printf "\n\n---\n\nBuilt from commit \`%s\`. \`SHA256SUMS.txt\` lists the SHA-256 of every file.\n" "$SHA" >> "$RUNNER_TEMP/notes.md"
+      - name: Create the tag and the Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+          REPLACE_EXISTING: ${{ inputs.replace-existing }}
+        run: |
+          flags=(--latest)
+          if [ "$PRERELEASE" = true ]; then flags=(--prerelease --latest=false); fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            if [ "$REPLACE_EXISTING" != true ] || ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::tag $TAG was created while the builds ran; nothing was published"
+              exit 1
+            fi
+            gh release delete "$TAG" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+            --title "ppt4Me (Based on DeckCraft) $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+          printf '\nPublished [%s](%s/%s/releases/tag/%s)\n' "$TAG" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> "$GITHUB_STEP_SUMMARY"

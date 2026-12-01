@@ -1,0 +1,12 @@
+[package]
+name = "deckcraft-chart-format"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+description = "ppt4Me chart appearance model and DrawingML helpers"
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
