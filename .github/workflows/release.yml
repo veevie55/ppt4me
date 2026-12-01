@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       ref:
-        description: 'Source: main (latest code), a branch, a tag, or a full 64-character SHA-256 commit'
+        description: 'Source: main (latest code), a branch, a tag, or a full 40-character Git commit SHA'
         required: true
         type: string
         default: main
@@ -63,9 +63,6 @@ jobs:
       prerelease: ${{ steps.check.outputs.prerelease }}
       windows-arches: ${{ steps.check.outputs.windows-arches }}
     steps:
-      - name: Configure Git for the repository object format
-        run: git config --global init.defaultObjectFormat sha256
-
       - name: Check out the selected source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -172,9 +169,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Configure Git for the repository object format
-        run: git config --global init.defaultObjectFormat sha256
-
       - name: Check out the release tools (this workflow's revision)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

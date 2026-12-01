@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Select a branch, tag, or full SHA-256 commit in an already checked-out repository.
+# Select a branch, tag, or full commit SHA in an already checked-out repository.
 set -euo pipefail
 
 requested_ref="${1:?source ref is required}"
@@ -9,7 +9,7 @@ if [[ "$requested_ref" == main ]]; then
   exit 0
 fi
 
-if [[ "$requested_ref" =~ ^[0-9a-fA-F]{64}$ ]]; then
+if [[ "$requested_ref" =~ ^([0-9a-fA-F]{40}|[0-9a-fA-F]{64})$ ]]; then
   git -C "$repository" fetch --no-tags --depth=1 origin "$requested_ref"
 elif [[ "$requested_ref" == refs/heads/* || "$requested_ref" == refs/tags/* ]]; then
   git check-ref-format "$requested_ref"

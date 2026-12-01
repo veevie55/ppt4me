@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Source branch, tag, or full 64-character SHA-256 commit (main = latest code)'
+        description: 'Source branch, tag, or full 40-character Git commit SHA (main = latest code)'
         required: true
         type: string
         default: main
@@ -64,9 +64,6 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
-      - name: Configure Git for the repository object format
-        run: git config --global init.defaultObjectFormat sha256
-
       - name: Check out the selected source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -86,10 +83,6 @@ jobs:
           ref: c1db6d1a8ed772191241c3d185e2104be84d8691
           path: craft-fonts
           persist-credentials: false
-        env:
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: init.defaultObjectFormat
-          GIT_CONFIG_VALUE_0: sha1
 
       - name: Prepare pinned corpus fonts
         shell: bash
