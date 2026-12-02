@@ -1,16 +1,11 @@
 # Build a selected ppt4Me web app revision and publish it to this repository's
 # GitHub Pages site. Deployments are manual; pushes, tags and PRs do not publish.
 name: Build Web App on GitHub Pages
-run-name: "Publish Web App · ${{ inputs.ref }}${{ inputs.version && format(' · {0}', inputs.version) || '' }}"
+run-name: "Publish Web App · ${{ inputs.version && format(' · {0}', inputs.version) || '' }}"
 
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: 'Source branch, tag, or full 40-character Git commit SHA (main = latest code)'
-        required: true
-        type: string
-        default: main
       version:
         description: 'Version number, e.g. 1.2.0 or 1.2.0-rc.1: shown in About when chosen below (empty = none)'
         required: false
@@ -69,7 +64,7 @@ jobs:
 
       - name: Select the requested source ref
         env:
-          REQUESTED_REF: ${{ inputs.ref }}
+          REQUESTED_REF: main
         run: bash tools/checkout-source-ref.sh "$REQUESTED_REF"
 
       - name: Record the actual source commit
