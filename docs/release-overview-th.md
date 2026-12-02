@@ -5,7 +5,7 @@
 
 อ้างอิงซอร์สที่ใช้ build รุ่นนี้: [`829f842b`](https://github.com/veevie55/ppt4me/commit/829f842b666bf642671bf3c45043435b2bff2ca1); ตรวจซอร์ส main [`0b86f26b`](https://github.com/veevie55/ppt4me/commit/0b86f26b731e8b8103a14aa39d56780c5dd7e6a6) เพิ่มเติม (ต่างเฉพาะ workflow เว็บ) ภาพประกอบเป็นเอกสารสรุป ไม่ใช่ผลรับรองความเข้ากันได้ทุกฟีเจอร์หรือทุกแพลตฟอร์ม
 
-![ppt4Me — 12 หมวดความสามารถ](https://raw.githubusercontent.com/veevie55/ppt4me/__DOCS_REF__/assets/readme/ppt4me-features.png)
+![ppt4Me — 12 หมวดความสามารถ](https://raw.githubusercontent.com/veevie55/ppt4me/a54570a48069c0a57ea0d79d52d83555924476f7/assets/readme/ppt4me-features.png)
 
 | หมวด | ความสามารถ |
 |---|---|
@@ -24,7 +24,7 @@
 
 ## การทำงานและคลาวด์
 
-![ppt4Me workflow](https://raw.githubusercontent.com/veevie55/ppt4me/__DOCS_REF__/assets/readme/workflow-th.png)
+![ppt4Me workflow](https://raw.githubusercontent.com/veevie55/ppt4me/a54570a48069c0a57ea0d79d52d83555924476f7/assets/readme/workflow-th.png)
 
 - รองรับ Google Slides native และไฟล์ PowerPoint ที่รองรับ โดยต้องยืนยันตัวตนและมีสิทธิ์แก้ไข; PPT/PPS สร้างไฟล์ใหม่
 - ยังไม่รองรับการเปิดไฟล์นำเสนอที่เข้ารหัสรหัสผ่าน; ความสามารถด้านสื่อขึ้นกับแพลตฟอร์ม
@@ -32,7 +32,7 @@
 
 ## เริ่มใช้งาน
 
-[ดาวน์โหลดไฟล์ด้านล่าง](https://github.com/veevie55/ppt4me/releases/tag/v1.0.0) · [คู่มือและภาพหน้าจอ](https://github.com/veevie55/ppt4me/blob/__DOCS_REF__/README.md) · [Web App](https://veevie55.github.io/ppt4me/)
+[ดาวน์โหลดไฟล์ด้านล่าง](https://github.com/veevie55/ppt4me/releases/tag/v1.0.0) · [คู่มือและภาพหน้าจอ](https://github.com/veevie55/ppt4me/blob/a54570a48069c0a57ea0d79d52d83555924476f7/README.md) · [Web App](https://veevie55.github.io/ppt4me/)
 
 ไฟล์ที่เผยแพร่ในรุ่นนี้: Linux x86_64 (AppImage/DEB/RPM/tar.gz) ตรวจ SHA-256 จาก `SHA256SUMS.txt` และ commit จาก `SOURCE_COMMIT.txt` ก่อนติดตั้ง
 
