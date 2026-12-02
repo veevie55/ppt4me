@@ -19,6 +19,21 @@ so the site works at a domain root (`https://example.com/`), under a prefix
 (`https://example.com/tools/ppt4me/`) and from a CDN bucket. The asset names carry a content
 hash, so they can be cached forever. Only `index.html` needs revalidation.
 
+## Missing presentation fonts
+
+When a presentation uses a font that is not bundled or embedded in the file, the browser build
+looks for that family in the open-source [Google Fonts repository](https://github.com/google/fonts)
+and downloads its TrueType files when available. The family name is sent to GitHub's public API;
+slide text and presentation files are not sent. The font bytes stay in the tab's WebAssembly memory,
+and requests use `no-store`, so the web app does not install a font or save a font file. Closing the
+tab releases the in-memory copies. A family that is not available from Google Fonts continues to use
+DeckCraft's normal substitute font. To bound memory and API use, each tab downloads at most 24
+families and 64 MiB of font data.
+
+Web pages cannot inspect, install or delete fonts in the computer's operating-system font folders.
+The browser build therefore checks the fonts it can load into its own renderer, which can differ
+from fonts installed on the computer.
+
 ## Required server settings
 
 - **MIME type:** serve `.wasm` as `application/wasm`. Browsers refuse to stream-compile it under

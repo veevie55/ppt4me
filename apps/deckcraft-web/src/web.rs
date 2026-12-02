@@ -169,7 +169,7 @@ pub fn start() {
                     {
                         crate::host::Bridge::set_author(&mut app, &author);
                     }
-                    Ok(Box::new(WebShell { app, bridge: app_bridge, drops, recovery }))
+                    Ok(Box::new(WebShell { app, bridge: app_bridge, drops, recovery, font_downloads: crate::font_download::FontDownloads::default() }))
                 }),
             )
             .await;
@@ -229,6 +229,8 @@ struct WebShell {
     drops: IntakeSender,
     /// IndexedDB autosave and restore bridge.
     recovery: crate::recovery::Recovery,
+    /// Loads supported missing presentation fonts into this tab's memory.
+    font_downloads: crate::font_download::FontDownloads,
 }
 
 impl eframe::App for WebShell {
@@ -240,6 +242,7 @@ impl eframe::App for WebShell {
         }
         self.recovery.drive(&mut self.app, ctx);
         self.app.logic(ctx);
+        self.font_downloads.sync(&mut self.app, ctx);
         if let Some(bridge) = &self.bridge {
             bridge.report_dirty(&self.app);
         }

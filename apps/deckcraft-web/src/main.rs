@@ -23,6 +23,8 @@ mod api;
 #[cfg(target_arch = "wasm32")]
 mod cloud_open;
 #[cfg(target_arch = "wasm32")]
+mod font_download;
+#[cfg(target_arch = "wasm32")]
 mod host;
 #[cfg(target_arch = "wasm32")]
 mod presenter;

@@ -793,6 +793,13 @@ impl FontDb {
         v
     }
 
+    /// A revision that changes when fonts are added to or removed from the shared catalogue.
+    /// Rendered document textures include it so a font downloaded by the browser replaces the
+    /// fallback text that was rasterized before the download finished.
+    pub fn revision(&self) -> u64 {
+        self.catalog.generation()
+    }
+
     /// Style names available for `family` (Regular first, then by weight).
     pub fn styles(&self, family: &str) -> Vec<String> {
         let mut v: Vec<(bool, f32, String)> = self
