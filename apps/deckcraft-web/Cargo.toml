@@ -15,6 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 craft = { workspace = true, features = ["ui", "automation", "window", "settings", "font-catalog"] }
+deckcraft-fonts = { workspace = true }
 deckcraft-engine = { workspace = true }
 deckcraft-ui-egui = { workspace = true }
 egui = { workspace = true }
