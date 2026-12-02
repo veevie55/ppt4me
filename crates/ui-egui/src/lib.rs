@@ -216,8 +216,21 @@ pub struct SlideApp {
     pub(crate) cloud_link_input: String,
     /// Whether a cloud download is still in progress.
     pub(crate) cloud_open_pending: bool,
+    /// Share link associated with the in-progress cloud open.
+    pub(crate) cloud_open_target: Option<String>,
     #[cfg(not(target_arch = "wasm32"))]
     cloud_open_result: Option<std::sync::mpsc::Receiver<Result<(String, Vec<u8>), String>>>,
+    /// Remote source links for presentations opened from Google Drive or OneDrive.
+    pub(crate) cloud_files: HashMap<u64, cloud_open::CloudFileReference>,
+    /// The browser's pending cloud save request and its document snapshot.
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) cloud_save_pending: Option<cloud_open::CloudSavePending>,
+    /// A native OAuth upload request and its document snapshot.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) cloud_save_result: Option<(cloud_open::CloudSavePending, std::sync::mpsc::Receiver<Result<(), String>>)>,
+    /// Last frame context, used to open the native OAuth window when saving.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) cloud_open_ctx: Option<egui::Context>,
     /// Persisted window preferences.
     pub ui: UiState,
     /// Public OAuth application IDs configured for private cloud files.

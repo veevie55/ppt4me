@@ -341,7 +341,7 @@ impl PreferencesModel for PreferencesDialog {
                 before != self.draft.autocorrect
             }
             "cloudOAuthHelp" => {
-                ui.label(crate::tl!("Google web clients must allow this app's origin; Microsoft web clients use this app's redirect URL. Desktop uses a loopback callback. Do not enter a client secret."));
+                ui.label(crate::tl!("Cloud saving requests Google Drive scope or Microsoft Graph Files.ReadWrite.All. Add these delegated permissions to the OAuth app. Google web clients must allow this app's origin; Microsoft web clients use this app's redirect URL. Desktop uses a loopback callback. Do not enter a client secret."));
                 false
             }
             _ => false,

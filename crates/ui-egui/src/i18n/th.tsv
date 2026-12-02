@@ -1633,5 +1633,7 @@ shapes	Freeform: Scribble	รูปอิสระ: ลายเส้น
 	Google OAuth client ID	Client ID สำหรับ OAuth ของ Google
 	Microsoft OAuth client ID	Client ID สำหรับ OAuth ของ Microsoft
 	Private files need OAuth client IDs set in Preferences.	ไฟล์ส่วนตัวต้องตั้งค่า OAuth client ID ในการตั้งค่า
+	Saving back requires OAuth client IDs and edit access on the share link.	การบันทึกกลับต้องตั้งค่า OAuth client ID และลิงก์แชร์ต้องอนุญาตให้แก้ไข
+	Cloud saving requests Google Drive scope or Microsoft Graph Files.ReadWrite.All. Add these delegated permissions to the OAuth app. Google web clients must allow this app's origin; Microsoft web clients use this app's redirect URL. Desktop uses a loopback callback. Do not enter a client secret.	การบันทึกบนคลาวด์จะขอสิทธิ์ Google Drive หรือ Microsoft Graph Files.ReadWrite.All ให้เพิ่มสิทธิ์แบบ delegated เหล่านี้ในแอป OAuth เว็บไคลเอนต์ของ Google ต้องอนุญาต origin ของแอปนี้ ส่วนเว็บไคลเอนต์ Microsoft ใช้ redirect URL ของแอป เดสก์ท็อปใช้ loopback callback ห้ามกรอก client secret
 	OAuth setup	ตั้งค่า OAuth
 	Google web clients must allow this app's origin; Microsoft web clients use this app's redirect URL. Desktop uses a loopback callback. Do not enter a client secret.	Google web client ต้องอนุญาต origin ของแอป ส่วน Microsoft web client ใช้ URL ของแอปเป็น redirect และ desktop ใช้ loopback callback ไม่ต้องใส่ client secret

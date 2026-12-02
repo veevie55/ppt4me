@@ -202,8 +202,16 @@ impl SlideApp {
             cloud_link_dialog: false,
             cloud_link_input: String::new(),
             cloud_open_pending: false,
+            cloud_open_target: None,
             #[cfg(not(target_arch = "wasm32"))]
             cloud_open_result: None,
+            cloud_files: Default::default(),
+            #[cfg(target_arch = "wasm32")]
+            cloud_save_pending: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_save_result: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_open_ctx: None,
             ui: saved.ui,
             squiggles,
             thesaurus_query: String::new(),

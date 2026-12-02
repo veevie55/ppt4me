@@ -833,6 +833,24 @@ impl SlideApp {
             return outcome;
         };
         let snapshot = d.doc.clone();
+        if let Some(remote) = self.cloud_files.get(&uid).cloned() {
+            let bytes = match save_bytes(&snapshot, "pptx") {
+                Ok(bytes) => bytes,
+                Err(e) => {
+                    let outcome = self.file_failure(e.to_string());
+                    self.save_settled(uid, outcome.clone());
+                    return outcome;
+                }
+            };
+            return match crate::cloud_open::save_to_cloud(self, uid, snapshot, remote, bytes) {
+                Ok(()) => SaveOutcome::Pending,
+                Err(error) => {
+                    let outcome = self.file_failure(error);
+                    self.save_settled(uid, outcome.clone());
+                    outcome
+                }
+            };
+        }
         let own = d.path.clone();
         let name = own
             .as_deref()
@@ -868,6 +886,21 @@ impl SlideApp {
         }
     }
 
+    /// Records a successful remote write or settles its error with the close flow.
+    pub(crate) fn cloud_save_finished(&mut self, pending: crate::cloud_open::CloudSavePending, result: Result<(), String>) {
+        let outcome = match result {
+            Ok(()) => match mark_saved_snapshot(&mut self.session, pending.uid, pending.snapshot, None) {
+                Ok(()) => {
+                    self.set_status(format!("Saved {} to the cloud", pending.name));
+                    SaveOutcome::Saved
+                }
+                Err(error) => self.file_failure(format!("Couldn't record the cloud save: {error}")),
+            },
+            Err(error) => self.file_failure(format!("Couldn't save {} to the cloud: {error}", pending.name)),
+        };
+        self.save_settled(pending.uid, outcome);
+    }
+
     /// Save As with completion intent for this particular File view.
     pub(crate) fn backstage_save_as(&mut self, format: &str, instance: Arc<()>) -> SaveOutcome {
         self.save_as_outcome(format, Some(instance))
@@ -879,7 +912,16 @@ impl SlideApp {
     }
 
     fn document_save_pending(&self, uid: u64) -> bool {
-        self.pending_files.iter().any(|p| matches!(&p.operation, FileOperation::Save(s) if s.snapshot.is_some() && s.batch.borrow().uid == uid))
+        self.pending_files.iter().any(|p| matches!(&p.operation, FileOperation::Save(s) if s.snapshot.is_some() && s.batch.borrow().uid == uid)) || {
+            #[cfg(target_arch = "wasm32")]
+            {
+                self.cloud_save_pending.as_ref().is_some_and(|pending| pending.uid == uid)
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                self.cloud_save_result.as_ref().is_some_and(|(pending, _)| pending.uid == uid)
+            }
+        }
     }
 
     fn file_failure(&mut self, reason: String) -> SaveOutcome {
@@ -961,6 +1003,9 @@ impl SlideApp {
                     if records && let Some(snapshot) = transfer.snapshot.as_ref() {
                         mark_saved_snapshot(&mut self.session, uid, snapshot.clone(), Some(path.to_string_lossy().to_string()))
                             .map_err(|e| e.to_string())?;
+                        if transfer.save_as {
+                            self.cloud_files.remove(&uid);
+                        }
                         let path = path.to_string_lossy().to_string();
                         self.ui.recent.retain(|p| p != &path);
                         self.ui.recent.insert(0, path);

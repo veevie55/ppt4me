@@ -132,25 +132,146 @@ export async function ppt4me_download_cloud_share(input, googleClientId, microso
   if (bytes.length > 268435456) throw new Error('The shared file is larger than the 256 MB import limit.');\
   return { name, bytes };\
 }\
+export async function ppt4me_save_cloud_share(input, googleClientId, microsoftClientId, sourceBytes) {\
+  const url = new URL(input);\
+  if (url.protocol !== 'https:') throw new Error('Use an HTTPS sharing link.');\
+  const host = url.hostname.toLowerCase();\
+  const google = host === 'drive.google.com' || host === 'docs.google.com';\
+  const microsoft = host === '1drv.ms' || host === 'onedrive.live.com' || host.endsWith('.sharepoint.com');\
+  if (!google && !microsoft) throw new Error('Enter an HTTPS sharing link from Google Drive or OneDrive.');\
+  if (google && url.pathname.includes('/presentation/d/')) throw new Error('Google Slides files cannot be overwritten with a PowerPoint file. Use Save As to download a copy, or open a PowerPoint file stored in Drive.');\
+  const id = url.pathname.match(/\\/(?:file|presentation|document|spreadsheets)\\/d\\/([^/]+)/)?.[1] || url.searchParams.get('id');\
+  if (google && (!id || !/^[A-Za-z0-9_-]+$/.test(id))) throw new Error('That Google Drive link does not contain a file ID.');\
+  const clientId = google ? googleClientId : microsoftClientId;\
+  if (!clientId) throw new Error('Set the provider OAuth client ID in Preferences before saving to the cloud.');\
+  let token;\
+  if (google) {\
+    if (!window.google?.accounts?.oauth2) throw new Error('Google sign-in is still loading. Close this dialog, wait a moment, and save again.');\
+    token = await new Promise((resolve, reject) => {\
+      const client = window.google.accounts.oauth2.initTokenClient({\
+        client_id: clientId, scope: 'https://www.googleapis.com/auth/drive',\
+        callback: response => {\
+          if (response.error) reject(new Error(response.error_description || response.error));\
+          else if (response.access_token) resolve(response.access_token);\
+          else reject(new Error('Google sign-in returned no access token.'));\
+        },\
+        error_callback: error => reject(new Error(error.message || 'Google sign-in did not complete.'))\
+      });\
+      client.requestAccessToken({ prompt: 'consent' });\
+    });\
+  } else {\
+    const popup = window.open('about:blank', 'ppt4me-cloud-oauth', 'popup,width=560,height=720');\
+    if (!popup) throw new Error('The sign-in popup was blocked. Allow popups for this site and save again.');\
+    const random = new Uint8Array(48);\
+    crypto.getRandomValues(random);\
+    const verifier = btoa(String.fromCharCode(...random)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
+    const state = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));\
+    const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
+    const redirect = location.origin + location.pathname;\
+    const scope = 'https://graph.microsoft.com/Files.ReadWrite.All https://graph.microsoft.com/User.Read';\
+    const auth = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');\
+    auth.searchParams.set('client_id', clientId);\
+    auth.searchParams.set('redirect_uri', redirect);\
+    auth.searchParams.set('response_type', 'code');\
+    auth.searchParams.set('response_mode', 'query');\
+    auth.searchParams.set('state', state);\
+    auth.searchParams.set('code_challenge', challenge);\
+    auth.searchParams.set('code_challenge_method', 'S256');\
+    auth.searchParams.set('prompt', 'select_account');\
+    auth.searchParams.set('scope', scope);\
+    popup.location = auth.toString();\
+    const code = await new Promise((resolve, reject) => {\
+      const timer = setTimeout(() => finish(new Error('Sign-in timed out.')), 180000);\
+      const finish = (error, value) => { clearTimeout(timer); window.removeEventListener('message', receive); if (error) reject(error); else resolve(value); };\
+      const receive = event => {\
+        if (event.origin !== location.origin || event.source !== popup || event.data?.type !== 'ppt4me-cloud-oauth') return;\
+        const params = new URLSearchParams(String(event.data.search || '').replace(/^\\?/, '') || String(event.data.hash || '').replace(/^#/, ''));\
+        if (params.get('state') !== state) return finish(new Error('OAuth state validation failed. Start sign-in again.'));\
+        if (params.has('error')) return finish(new Error(params.get('error_description') || params.get('error')));\
+        const returnedCode = params.get('code');\
+        if (!returnedCode) return finish(new Error('The OAuth provider returned no authorization code.'));\
+        finish(null, returnedCode);\
+      };\
+      window.addEventListener('message', receive);\
+    });\
+    const tokenResponse = await fetch('https://login.microsoftonline.com/common/oauth2/v2.0/token', {\
+      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },\
+      body: new URLSearchParams({ client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: redirect, scope })\
+    });\
+    const tokenData = await tokenResponse.json();\
+    if (!tokenResponse.ok || !tokenData.access_token) throw new Error(tokenData.error_description || tokenData.error || 'OAuth token exchange failed. Check the client ID and redirect URL.');\
+    token = tokenData.access_token;\
+  }\
+  const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(input))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
+  let target;\
+  let name = 'cloud-presentation.pptx';\
+  if (google) {\
+    const metadataResponse = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=name,mimeType,capabilities(canEdit,canModifyContent)', { credentials: 'omit', headers: { Authorization: 'Bearer ' + token } });\
+    if (!metadataResponse.ok) throw new Error('Google Drive could not verify this file or your access (HTTP ' + metadataResponse.status + ').');\
+    const metadata = await metadataResponse.json();\
+    if (!metadata.capabilities?.canEdit || !metadata.capabilities?.canModifyContent) throw new Error('This Google Drive link does not grant edit access to the signed-in account.');\
+    if (metadata.mimeType !== 'application/vnd.openxmlformats-officedocument.presentationml.presentation') throw new Error('Saving back requires a PowerPoint (.pptx) file. Google Slides files must be saved as a separate copy.');\
+    name = metadata.name || name;\
+    target = 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(id) + '?uploadType=resumable';\
+  } else {\
+    const metadataResponse = await fetch('https://graph.microsoft.com/v1.0/shares/u!' + encoded + '/driveItem', { credentials: 'omit', headers: { Authorization: 'Bearer ' + token } });\
+    if (!metadataResponse.ok) throw new Error('OneDrive could not verify this file or your access (HTTP ' + metadataResponse.status + ').');\
+    const metadata = await metadataResponse.json();\
+    const item = metadata.remoteItem || metadata;\
+    name = item.name || metadata.name || name;\
+    const driveId = item.parentReference?.driveId || metadata.parentReference?.driveId;\
+    const itemId = item.id || metadata.id;\
+    if (!driveId || !itemId) throw new Error('OneDrive did not return a writable file identifier.');\
+    if (!/\\.pptx$/i.test(name) || !(item.file || metadata.file)) throw new Error('Saving back requires a PowerPoint (.pptx) file.');\
+    target = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(itemId) + '/content';\
+  }\
+  const bytes = new Uint8Array(sourceBytes);\
+  if (!bytes.length) throw new Error('There is no presentation data to save.');\
+  if (bytes.length > 262144000) throw new Error('This file exceeds the provider direct-upload limit of 250 MB.');\
+  let response;\
+  if (google) {\
+    const session = await fetch(target, { method: 'PATCH', credentials: 'omit', headers: { Authorization: 'Bearer ' + token, 'X-Upload-Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'X-Upload-Content-Length': String(bytes.length) } });\
+    if (!session.ok) throw new Error('Could not start the Google Drive upload (HTTP ' + session.status + ').');\
+    const uploadUrl = session.headers.get('Location');\
+    if (!uploadUrl) throw new Error('Google Drive did not return a resumable upload URL.');\
+    response = await fetch(uploadUrl, { method: 'PUT', credentials: 'omit', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }, body: bytes });\
+  } else {\
+    response = await fetch(target, { method: 'PUT', credentials: 'omit', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }, body: bytes });\
+  }\
+  if (!response.ok) {\
+    let detail = '';\
+    try { const body = await response.json(); detail = body.error?.message || ''; } catch (_) {}\
+    throw new Error('Could not save ' + name + ' (HTTP ' + response.status + ')' + (detail ? ': ' + detail : '. Check that the share link grants edit access.'));\
+  }\
+  return { name };\
+}\
 ")]
 extern "C" {
     fn ppt4me_finish_cloud_oauth_popup() -> bool;
     fn ppt4me_prepare_google_identity();
     #[wasm_bindgen(catch)]
     fn ppt4me_download_cloud_share(url: &str, google_client_id: &str, microsoft_client_id: &str, authenticate: bool) -> Result<Promise, JsValue>;
+    #[wasm_bindgen(catch)]
+    fn ppt4me_save_cloud_share(url: &str, google_client_id: &str, microsoft_client_id: &str, bytes: &Uint8Array) -> Result<Promise, JsValue>;
 }
 
 #[derive(Default)]
 struct State {
     result: Option<Result<(String, Vec<u8>), String>>,
     running: bool,
+    save_result: Option<Result<(), String>>,
+    saving: bool,
 }
 
 pub(crate) fn services(ctx: egui::Context) -> CloudOpenServices {
     let state = Rc::new(RefCell::new(State::default()));
     let request_state = state.clone();
     let request_ctx = ctx.clone();
-    let result_state = state;
+    let result_state = state.clone();
+    let save_state = state.clone();
+    let save_ctx = ctx.clone();
+    let save_result_state = state;
     CloudOpenServices {
         prepare_google_oauth: Box::new(ppt4me_prepare_google_identity),
         request: Box::new(move |url, oauth, authenticate| {
@@ -191,7 +312,35 @@ pub(crate) fn services(ctx: egui::Context) -> CloudOpenServices {
                 ctx.request_repaint();
             });
         }),
+        save: Box::new(move |url, oauth, bytes| {
+            if save_state.borrow().saving {
+                save_state.borrow_mut().save_result = Some(Err("A cloud save is already in progress.".into()));
+                return;
+            }
+            save_state.borrow_mut().saving = true;
+            let raw = Uint8Array::from(bytes.as_slice());
+            let promise = match ppt4me_save_cloud_share(&url, &oauth.google_client_id, &oauth.microsoft_client_id, &raw) {
+                Ok(promise) => promise,
+                Err(error) => {
+                    let mut state = save_state.borrow_mut();
+                    state.saving = false;
+                    state.save_result = Some(Err(js_error(error)));
+                    save_ctx.request_repaint();
+                    return;
+                }
+            };
+            let state = save_state.clone();
+            let ctx = save_ctx.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                let result = JsFuture::from(promise).await.map(|_| ()).map_err(js_error);
+                let mut state = state.borrow_mut();
+                state.saving = false;
+                state.save_result = Some(result);
+                ctx.request_repaint();
+            });
+        }),
         take_result: Box::new(move || result_state.borrow_mut().result.take()),
+        take_save_result: Box::new(move || save_result_state.borrow_mut().save_result.take()),
     }
 }
 

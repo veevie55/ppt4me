@@ -8,7 +8,7 @@ pub struct Services {
     /// Browser preference hooks for settings that also have a web-only default.
     pub language_changed: Option<Box<dyn FnMut(&str)>>,
     pub default_font_changed: Option<Box<dyn FnMut(Option<&str>)>>,
-    /// Browser-owned download bridge for supported cloud sharing links and OAuth.
+    /// Browser-owned open and save bridge for supported cloud sharing links and OAuth.
     #[cfg(target_arch = "wasm32")]
     pub cloud_open: Option<CloudOpenServices>,
 }
@@ -22,6 +22,10 @@ pub struct CloudOpenServices {
     pub request: Box<dyn FnMut(String, crate::settings::CloudOAuthSettings, bool)>,
     /// Take the completed download, if one is ready.
     pub take_result: Box<dyn FnMut() -> Option<Result<(String, Vec<u8>), String>>>,
+    /// Write a presentation back to a writable cloud share link.
+    pub save: Box<dyn FnMut(String, crate::settings::CloudOAuthSettings, Vec<u8>)>,
+    /// Take the result of the most recent cloud save.
+    pub take_save_result: Box<dyn FnMut() -> Option<Result<(), String>>>,
 }
 
 /// Browser-local presentations shown by the web start screen.

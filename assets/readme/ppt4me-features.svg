@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1240" viewBox="0 0 1440 1240" role="img" aria-labelledby="title desc">
 <title id="title">ppt4Me — 9 ฟีเจอร์สำหรับงานนำเสนอ</title>
-<desc id="desc">สรุปฟีเจอร์ 9 หมวด ตั้งแต่จัดโครงสร้างสไลด์ วาดและจัดรูปแบบ เขียนข้อความ ภาษาไทย เพิ่มสื่อและข้อมูล นำเสนอ เปิดบันทึกและส่งออก ทำงานอัตโนมัติ และเปิดไฟล์จากคลาวด์ Google Drive และ OneDrive</desc>
+<desc id="desc">สรุปฟีเจอร์ 9 หมวด ตั้งแต่จัดโครงสร้างสไลด์ วาดและจัดรูปแบบ เขียนข้อความ ภาษาไทย เพิ่มสื่อและข้อมูล นำเสนอ เปิดบันทึกและส่งออก ทำงานอัตโนมัติ และเปิดพร้อมบันทึกไฟล์ PowerPoint แชร์ใน Google Drive และ OneDrive</desc>
 <defs><style>text{font-family:Sarabun,"Noto Sans Thai","Noto Sans",Leelawadee UI,Tahoma,sans-serif;fill:#242424}.bg{fill:#f5f5f5;stroke:#e3e3e3}.band{fill:#9a3a1f}.card{fill:#fff;stroke:#e3e3e3}.body{font-size:21px}.muted{fill:#5c5c5c}.ink{fill:#9a3a1f}.accent{fill:#d95a1a}.rule{stroke:#e1e1e1}.tile{fill:#fdf3d2}.icon{fill:none;stroke:#9a3a1f;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.thai-icon{fill:#9a3a1f;font-size:28px;font-weight:600}.white{fill:#fffffe}.gold{fill:#ffcb2e}.card-title{font-size:25px;font-weight:600}.eyebrow{font-size:14px;letter-spacing:1.4px;font-weight:600}.num{font-size:15px;font-weight:600}.badge-bg{fill:#fceaB0}.footer{font-size:17px}.heading{font-size:52px;font-weight:600}.subtitle{font-size:22px}.header-note{font-size:17px}.stat-label{font-size:15px;font-weight:600;letter-spacing:1px}
 @media (prefers-color-scheme:dark){text{fill:#eee}.bg{fill:#262626;stroke:#444}.band{fill:#6b2915}.card{fill:#333;stroke:#444}.muted{fill:#bbb}.ink{fill:#f58a4b}.accent{fill:#f26b1d}.rule{stroke:#484848}.tile,.badge-bg{fill:#4d421c}.icon{stroke:#ffcb2e}.thai-icon{fill:#ffcb2e}}</style></defs>
 <rect x="1" y="1" width="1438" height="1238" rx="24" class="bg"/>
@@ -177,7 +177,7 @@
 <text x="40" y="197" class="body">ยืนยันตัวตนผ่าน OAuth เมื่อจำเป็น</text>
 <circle cx="26" cy="227" r="3.5" class="accent"/>
 <text x="40" y="234" class="body">ดาวน์โหลดมาแก้ไขใน ppt4Me</text>
-<text x="40" y="265" class="body">และบันทึกสำเนาในเครื่อง</text>
+<text x="40" y="265" class="body">บันทึกกลับเมื่อแชร์ให้แก้ไขได้</text>
 </g>
 <path d="M36 1168H1404" class="rule"/>
 <text x="36" y="1201" class="footer muted">สรุปจาก README ของ ppt4Me และแผนภาพ Cloud Storage ที่แนบมา • ฟีเจอร์อยู่ในระยะอัลฟา</text>
