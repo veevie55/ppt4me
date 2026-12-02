@@ -1,5 +1,5 @@
 name: Release
-run-name: "Release ${{ inputs.version }} · ${{ inputs.ref }}"
+run-name: "Release ${{ inputs.version }}"
 on:
   workflow_dispatch:
     inputs:
@@ -7,45 +7,24 @@ on:
         description: 'Version number, e.g. 1.2.0 or 1.2.0-rc.1 (tag v<version>; --version; About and file names as chosen)'
         required: true
         type: string
-      ref:
-        description: 'Source: main (latest code), a branch, a tag, or a full 40-character Git commit SHA'
-        required: true
-        type: string
-        default: main
-      windows:
-        description: 'Windows builds (MSI, portable ZIP each)'
-        type: choice
-        default: x86
-        options:
-          - x86
-          - none
-      linux:
-        description: 'Build Linux x86_64 (AppImage, DEB, RPM, tar.gz)'
-        type: boolean
-        default: true
       file-name:
         description: 'Download file names: ppt4me-<version>-..., ppt4me-<version>-<commit>-..., ppt4me-<commit>-... or ppt4me-... (none)'
         type: choice
-        default: version
+        default: commit
         options:
+          - commit
           - version
           - version-commit
-          - commit
           - none
       about:
         description: 'Line under the name in About: Version <version> (<commit>), Version <version>, Commit <commit>, or nothing (none)'
         type: choice
-        default: version-commit
+        default: commit
         options:
-          - version-commit
-          - version
           - commit
+          - version
+          - version-commit
           - none
-      replace-existing:
-        description: 'Replace an existing release for this version after all requested builds succeed'
-        required: false
-        type: boolean
-        default: true
 permissions:
   contents: read
 concurrency:
@@ -70,7 +49,7 @@ jobs:
           persist-credentials: false
       - name: Select the requested source ref
         env:
-          REQUESTED_REF: ${{ inputs.ref }}
+          REQUESTED_REF: main
         run: bash tools/checkout-source-ref.sh "$REQUESTED_REF"
       - name: Check the version, the targets and that the tag is free
         id: check
@@ -78,11 +57,11 @@ jobs:
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
-          WINDOWS: ${{ inputs.windows }}
-          OTHER_TARGET: ${{ inputs.linux }}
+          WINDOWS: none
+          OTHER_TARGET: true
           FILE_NAME: ${{ inputs.file-name }}
           ABOUT: ${{ inputs.about }}
-          REPLACE_EXISTING: ${{ inputs.replace-existing }}
+          REPLACE_EXISTING: true
         run: |
           version="${REQUESTED_VERSION#v}"
           semver='^(0|[1-9][0-9]{0,17})\.(0|[1-9][0-9]{0,17})\.(0|[1-9][0-9]{0,17})(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
@@ -96,10 +75,6 @@ jobs:
             echo '::error::Windows MSI ProductVersion requires major and minor up to 255 and patch up to 65535; choose Windows: none for a larger version'
             exit 1
           fi
-          case "$WINDOWS" in
-            'x86' | 'none') ;;
-            *) echo '::error::windows must be one of the listed choices'; exit 1 ;;
-          esac
           if [ "$WINDOWS" = none ] && [ "$OTHER_TARGET" != true ]; then
             echo '::error::choose at least one platform to build'
             exit 1
@@ -138,18 +113,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           printf "### Release %s\n\nSource commit: \`%s\`\n\nWindows: %s\n\nFile names: %s\n\nAbout: %s\n\nPre-release: %s\n\nCode signing: %s\n" \
             "$tag" "$commit" "$WINDOWS" "$FILE_NAME" "$ABOUT" "$prerelease" "${CODE_SIGNING:-false}" >> "$GITHUB_STEP_SUMMARY"
-  windows-x86:
-    needs: prepare
-    if: contains(inputs.windows, 'x86')
-    uses: ./.github/workflows/build-windows-x86.yml
-    with:
-      ref: ${{ needs.prepare.outputs.sha }}
-      version: ${{ needs.prepare.outputs.version }}
-      file-name: ${{ inputs.file-name }}
-      about: ${{ inputs.about }}
   linux:
     needs: prepare
-    if: inputs.linux
+    if: true
     uses: ./.github/workflows/build-linux.yml
     with:
       ref: ${{ needs.prepare.outputs.sha }}
@@ -157,12 +123,10 @@ jobs:
       file-name: ${{ inputs.file-name }}
       about: ${{ inputs.about }}
   publish:
-    needs: [prepare, windows-x86, linux]
+    needs: [prepare, linux]
     if: >-
       always() && needs.prepare.result == 'success' &&
-      (inputs.windows != 'none' || inputs.linux) &&
-      (inputs.windows == 'none' || needs.windows-x86.result == 'success') &&
-      (!inputs.linux || needs.linux.result == 'success') &&
+      needs.linux.result == 'success' &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -195,8 +159,8 @@ jobs:
         env:
           SHA: ${{ needs.prepare.outputs.sha }}
           VERSION: ${{ needs.prepare.outputs.version }}
-          WINDOWS: ${{ inputs.windows }}
-          LINUX: ${{ inputs.linux }}
+          WINDOWS: none
+          LINUX: true
         run: |
           mkdir -p release
           targets=()
@@ -256,7 +220,7 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
           PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
-          REPLACE_EXISTING: ${{ inputs.replace-existing }}
+          REPLACE_EXISTING: true
         run: |
           flags=(--latest)
           if [ "$PRERELEASE" = true ]; then flags=(--prerelease --latest=false); fi
