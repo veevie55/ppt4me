@@ -11,7 +11,7 @@
 <p align="center">
   ออกแบบสไลด์ด้วยธีม เค้าโครง รูปร่าง รูปภาพ ตาราง กราฟ การเปลี่ยนสไลด์ และภาพเคลื่อนไหว
   เปิดและบันทึกไฟล์ .pptx หรือนำเข้าไฟล์ PowerPoint 97–2003
-  รุ่นที่เผยแพร่ของ fork นี้รองรับ Linux และเว็บ
+  รุ่นที่เผยแพร่ของ fork นี้รองรับเฉพาะเว็บเบราว์เซอร์เท่าน้้น
 </p>
 
 <p align="center">
@@ -25,7 +25,6 @@
 
 <p align="center">
   <a href="https://veevie55.github.io/ppt4me/"><b>เปิด ppt4Me ในเบราว์เซอร์</b></a> ·
-  <a href="https://github.com/veevie55/ppt4me/releases/latest"><b>ดาวน์โหลดรุ่นล่าสุด</b></a> ·
   <a href="https://getartcraft.com/apps/deckcraft">DeckCraft ต้นทาง</a> ·
   <a href="https://discord.gg/artcraft">ชุมชน ArtCraft</a>
 </p>
