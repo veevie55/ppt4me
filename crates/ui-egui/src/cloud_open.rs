@@ -32,6 +32,9 @@ pub(crate) struct CloudSavePending {
 pub(crate) fn cloud_save_format(name: &str) -> Option<&'static str> {
     let ext = name.rsplit_once('.').map(|(_, ext)| ext.to_ascii_lowercase())?;
     match ext.as_str() {
+        // Google Drive desktop may expose a native Google Slides file with the `.gslides`
+        // suffix. We edit its exported PPTX bytes and let the Drive bridge save it as Slides.
+        "gslides" => Some("pptx"),
         "ppt" => Some("pptx"),
         "pps" => Some("ppsx"),
         "pptx" => Some("pptx"),
@@ -85,6 +88,12 @@ mod tests {
         assert_eq!(cloud_output_name("deck.ppt", "pptx"), "deck.pptx");
         assert_eq!(cloud_save_format("show.pps"), Some("ppsx"));
         assert_eq!(cloud_output_name("show.pps", "ppsx"), "show.ppsx");
+    }
+
+    #[test]
+    fn maps_google_slides_shortcut_names_to_the_editable_pptx_representation() {
+        assert_eq!(cloud_save_format("deck.gslides"), Some("pptx"));
+        assert_eq!(cloud_output_name("deck.gslides", "pptx"), "deck.pptx");
     }
 
     #[test]
