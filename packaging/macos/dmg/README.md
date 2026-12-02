@@ -7,7 +7,7 @@ Finder scripting on CI, nothing extra installed in the signing job).
 
 | File | What |
 |---|---|
-| `background.svg` | Source of the background: the app icon (`assets/app-icon/deckcraft-1024.png`, linked, not copied) cropped as a cover on the DeckCraft colour field (`#f26b1d`), Ink and Paper. Its text (Inter, JetBrains Mono) is outlined, so rendering it needs no fonts. No paper grain: noise doesn't compress, and this keeps `background.tiff` small. |
+| `background.svg` | Source of the background: the app icon (`assets/app-icon/deckcraft-1024.png`, linked, not copied) displayed on the ppt4Me Coral (`#9a3a1f`) and Gold (`#ffcb2e`) theme, Ink and Paper. Its text (Inter, JetBrains Mono) is outlined, so rendering it needs no fonts. No paper grain: noise doesn't compress, and this keeps `background.tiff` small. |
 | `background.tiff` | The background at 1x (660 × 400 px, 72 dpi) and 2x (1320 × 800 px, 144 dpi) in one HiDPI TIFF (16-colour palette, Deflate, sRGB). Goes to `.background/background.tiff`. |
 | `dmg-layout.DS_Store` | Finder's view settings for the volume: window size, icon size 128, DeckCraft.app at (326, 205), `Applications` at (574, 205), and the background. Goes to `.DS_Store` in the image; named so it isn't mistaken for (or ignored like) a Finder-generated `.DS_Store`. |
 | `generate.py` | Writes `background.tiff` and `dmg-layout.DS_Store` from the SVG and the layout above. |
@@ -27,6 +27,10 @@ The DMG file name (`deckcraft-<version>-macos-<arch>.dmg`) still carries the ver
   the label strip under it.
 
 ## Regenerate
+
+The project-wide `python3 packaging/regenerate-artwork.py` command also regenerates this
+background from the current icon and SVG using `rsvg-convert`. It leaves the Finder layout
+unchanged. See the command's module docstring for dependencies.
 
 Edit `background.svg` (or the layout constants in `generate.py`), then run, on any OS:
 

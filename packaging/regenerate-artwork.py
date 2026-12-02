@@ -5,6 +5,7 @@ Dependencies: rsvg-convert, Pillow>=12, svgpathtools, ds_store, mac_alias.
 Install assets/fonts/Sarabun*.ttf in fontconfig before rendering the Thai diagram.
 Run from any directory: python3 packaging/regenerate-artwork.py
 """
+import base64
 import hashlib
 import importlib.util
 import io
@@ -32,7 +33,17 @@ ICNS_SLOTS = {"icp4":16, "icp5":32, "ic11":32, "icp6":64, "ic12":64,
 
 
 def render(path, width):
-    data = subprocess.check_output(["rsvg-convert", "-w", str(width), str(path)])
+    path = Path(path)
+    if path.resolve() == (DMG / "background.svg").resolve():
+        # librsvg restricts references that escape the source directory. Embed the exact
+        # regenerated PNG for this render without modifying the linked SVG source.
+        link = "../../../assets/app-icon/deckcraft-1024.png"
+        raw = path.read_text()
+        assert raw.count(link) == 2
+        uri = "data:image/png;base64," + base64.b64encode((ICON / "deckcraft-1024.png").read_bytes()).decode("ascii")
+        data = subprocess.check_output(["rsvg-convert", "-w", str(width)], input=raw.replace(link, uri).encode("utf-8"))
+    else:
+        data = subprocess.check_output(["rsvg-convert", "-w", str(width), str(path)])
     with Image.open(io.BytesIO(data)) as im:
         return im.convert("RGBA")
 
@@ -134,7 +145,7 @@ def editable_source():
     assert abs(p["slideSize"]["width"] - p["slideSize"]["height"]) < 1e-6
     scale = p["slideSize"]["width"] / 512
     generated = slide["shapes"] and all(s.get("name","").startswith("Icon ") for s in slide["shapes"])
-    old_id = min(s["id"] for s in slide["shapes"])-1 if generated else p["nextId"]
+    old_id = min(s["id"] for s in slide["shapes"])-2 if generated else p["nextId"]
     shapes = []
     for i, node in enumerate(ET.parse(SVG).getroot()):
         tag = node.tag.removeprefix("{" + NS + "}")
@@ -219,6 +230,10 @@ def main():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     mod.render = lambda svg,width,out: render(svg,width).convert("RGB")
+    # The preview icon must be visible (not silently dropped as an external resource).
+    preview = render(DMG/"background.svg",660)
+    colors = preview.crop((50,120,182,255)).convert("RGB").getcolors(660*400)
+    assert colors and any(n > 20 and max(c) - min(c) < 12 and c[0] > 210 for n,c in colors), "DMG preview icon not rendered"
     mod.write_tiff(str(DMG/"background.svg"),str(DMG/"background.tiff"))
     with Image.open(DMG/"background.tiff") as im:
         assert im.n_frames == 2 and im.size == (660,400) and im.info["dpi"] == (72,72)
