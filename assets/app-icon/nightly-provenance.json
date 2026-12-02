@@ -19,7 +19,7 @@
     "nightly_background": "#A6420C",
     "transform": "Change only the outer tile fill in the canonical SVG. Render each size independently; retain the gold frame, slide content and alpha.",
     "generator": "packaging/regenerate-artwork.py",
-    "generator_sha256": "2c6bad316aabddf5a51194a633a8226281c3383050b2ce3c59eac1e83738f6cc"
+    "generator_sha256": "be4abebcd016e957b76467ebb45266d63e55adc5d11e8268c9aca38c45d02ea4"
   },
   "outputs": {
     "assets/app-icon/deckcraft-nightly.png": "4237db6db261b138e0b3b6e33a6549a5349d147ee46d4855350fdefea788e9e6",
