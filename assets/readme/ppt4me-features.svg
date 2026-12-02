@@ -1,12 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1240" viewBox="0 0 1440 1240" role="img" aria-labelledby="title desc">
 <title id="title">ppt4Me — 9 ฟีเจอร์สำหรับงานนำเสนอ</title>
 <desc id="desc">สรุปฟีเจอร์ 9 หมวด ตั้งแต่จัดโครงสร้างสไลด์ วาดและจัดรูปแบบ เขียนข้อความ ภาษาไทย เพิ่มสื่อและข้อมูล นำเสนอ เปิดบันทึกและส่งออก ทำงานอัตโนมัติ และเปิดพร้อมบันทึกไฟล์ PowerPoint แชร์ใน Google Drive และ OneDrive</desc>
-<defs><style>text{font-family:Sarabun,"Noto Sans Thai","Noto Sans",Leelawadee UI,Tahoma,sans-serif;fill:#242424}.bg{fill:#f5f5f5;stroke:#e3e3e3}.band{fill:#9a3a1f}.card{fill:#fff;stroke:#e3e3e3}.body{font-size:21px}.muted{fill:#5c5c5c}.ink{fill:#9a3a1f}.accent{fill:#d95a1a}.rule{stroke:#e1e1e1}.tile{fill:#fdf3d2}.icon{fill:none;stroke:#9a3a1f;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.thai-icon{fill:#9a3a1f;font-size:28px;font-weight:600}.white{fill:#fffffe}.gold{fill:#ffcb2e}.card-title{font-size:25px;font-weight:600}.eyebrow{font-size:14px;letter-spacing:1.4px;font-weight:600}.num{font-size:15px;font-weight:600}.badge-bg{fill:#fceaB0}.footer{font-size:17px}.heading{font-size:52px;font-weight:600}.subtitle{font-size:22px}.header-note{font-size:17px}.stat-label{font-size:15px;font-weight:600;letter-spacing:1px}
-@media (prefers-color-scheme:dark){text{fill:#eee}.bg{fill:#262626;stroke:#444}.band{fill:#6b2915}.card{fill:#333;stroke:#444}.muted{fill:#bbb}.ink{fill:#f58a4b}.accent{fill:#f26b1d}.rule{stroke:#484848}.tile,.badge-bg{fill:#4d421c}.icon{stroke:#ffcb2e}.thai-icon{fill:#ffcb2e}}</style></defs>
+<defs><style>text{font-family:Sarabun,"Noto Sans Thai","Noto Sans",Leelawadee UI,Tahoma,sans-serif;fill:#242424}.bg{fill:#f5f5f5;stroke:#e3e3e3}.band{fill:#9a3a1f}.card{fill:#fff;stroke:#e3e3e3;stroke-width:1.5}.body{font-size:21px}.muted{fill:#5c5c5c}.ink{fill:#9a3a1f}.accent{fill:#d95a1a}.rule{stroke:#e1e1e1}.tile{fill:#fdf3d2}.card-accent{fill:#d95a1a}.card-cloud-accent{fill:#ffcb2e}.icon{fill:none;stroke:#9a3a1f;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.thai-icon{fill:#9a3a1f;font-size:28px;font-weight:600}.white{fill:#fffffe}.gold{fill:#ffcb2e}.card-title{font-size:25px;font-weight:700}.eyebrow{font-size:14px;letter-spacing:1.4px;font-weight:600}.num{font-size:15px;font-weight:600}.badge-bg{fill:#fceab0}.footer{font-size:17px}.heading{font-size:52px;font-weight:600}.subtitle{font-size:22px}.header-note{font-size:17px}.stat-label{font-size:15px;font-weight:600;letter-spacing:1px}
+@media (prefers-color-scheme:dark){text{fill:#eee}.bg{fill:#262626;stroke:#444}.band{fill:#6b2915}.card{fill:#333;stroke:#444}.muted{fill:#bbb}.ink{fill:#f58a4b}.accent{fill:#f26b1d}.card-accent{fill:#f26b1d}.rule{stroke:#484848}.tile,.badge-bg{fill:#4d421c}.icon{stroke:#ffcb2e}.thai-icon{fill:#ffcb2e}}</style></defs>
 <rect x="1" y="1" width="1438" height="1238" rx="24" class="bg"/>
 <path d="M24 2H1416Q1438 2 1438 24V178H2V24Q2 2 24 2Z" class="band"/>
 <rect x="2" y="174" width="1436" height="4" class="gold"/>
-<g transform="translate(36 35) scale(.205)"><rect x="16" y="16" width="480" height="480" rx="111.84" fill="#f26b1d"/><rect x="246" y="330" width="20" height="110" fill="#0b0b0c"/><rect x="176" y="430" width="160" height="18" fill="#0b0b0c"/><rect x="86" y="96" width="340" height="244" rx="14.64" fill="#efe9dc" stroke="#0b0b0c" stroke-width="12"/><rect x="126" y="136" width="170" height="20" fill="#0b0b0c"/><rect x="136" y="236" width="46" height="70" fill="#f26b1d"/><rect x="202" y="196" width="46" height="110" fill="#0b0b0c"/><rect x="268" y="166" width="46" height="140" fill="#f26b1d"/><circle cx="364" cy="178" r="28" fill="#0b0b0c"/></g>
+<g transform="translate(36 35) scale(.205)">
+  <rect x="16" y="16" width="480" height="480" rx="111.84" fill="#F26B1D"/>
+  <rect x="27" y="27" width="458" height="458" rx="101" fill="none" stroke="#FFCB2E" stroke-width="5"/>
+  <rect x="246" y="326" width="20" height="108" rx="5" fill="#242424"/>
+  <rect x="172" y="426" width="168" height="18" rx="9" fill="#242424"/>
+  <rect x="86" y="106" width="340" height="244" rx="20" fill="#9A3A1F"/>
+  <rect x="86" y="96" width="340" height="244" rx="20" fill="#F5F5F5" stroke="#242424" stroke-width="12"/>
+  <path d="M107 107 H405 Q415 107 415 117 V151 H97 V117 Q97 107 107 107Z" fill="#9A3A1F"/>
+  <path d="M121 130 H280" stroke="#FFFFFE" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="392" cy="130" r="7" fill="#FFCB2E"/>
+  <path d="M121 309 H391" stroke="#D6D6D6" stroke-width="5" stroke-linecap="round"/>
+  <rect x="136" y="241" width="46" height="62" rx="5" fill="#D95A1A"/>
+  <rect x="202" y="199" width="46" height="104" rx="5" fill="#242424"/>
+  <rect x="268" y="171" width="46" height="132" rx="5" fill="#F26B1D"/>
+  <circle cx="364" cy="194" r="26" fill="#FFCB2E" stroke="#9A3A1F" stroke-width="5"/>
+  <path d="M364 168 V194 L387 206" fill="none" stroke="#9A3A1F" stroke-width="4" stroke-linejoin="round"/>
+</g>
 <text x="164" y="75" class="heading white">ppt4Me <tspan class="gold">/</tspan> 9 ฟีเจอร์</text>
 <text x="166" y="116" class="subtitle white">ออกแบบสไลด์ • นำเสนอ • ทำงานอัตโนมัติ • เปิดไฟล์จากคลาวด์</text>
 <text x="166" y="146" class="header-note white">โปรแกรมโอเพนซอร์สสำหรับงานนำเสนอ พัฒนาด้วย Rust</text>
@@ -16,6 +32,7 @@
 <text x="1404" y="141" text-anchor="end" class="white header-note">veevie55/ppt4me</text>
 <g transform="translate(36 202)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="7" width="38" height="30" rx="3"/><path d="M5 15H43M18 15V37M23 22H37M23 28H32"/></g>
 <text x="89" y="43" class="card-title">จัดโครงสร้างงานนำเสนอ</text>
@@ -34,6 +51,7 @@
 </g>
 <g transform="translate(498 202)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="8" width="24" height="24" rx="3"/><circle cx="33" cy="28" r="11"/><path d="M7 42L19 35M35 6L43 14M39 10V4M39 10H45"/></g>
 <text x="89" y="43" class="card-title">วาดและจัดรูปแบบ</text>
@@ -52,6 +70,7 @@
 </g>
 <g transform="translate(960 202)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><path d="M6 9H29M17.5 9V32M10 32H25M32 17H43M32 24H43M32 31H43M6 41H43"/></g>
 <text x="89" y="43" class="card-title">เขียนข้อความ</text>
@@ -70,6 +89,7 @@
 </g>
 <g transform="translate(36 516)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="5" width="38" height="38" rx="7"/><path d="M12 36H36"/><text x="24" y="30" text-anchor="middle" class="thai-icon" stroke="none">ก</text></g>
 <text x="89" y="43" class="card-title">ทำงานกับภาษาไทย</text>
@@ -87,6 +107,7 @@
 </g>
 <g transform="translate(498 516)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="7" width="38" height="34" rx="4"/><path d="M5 32L16 20L24 28L30 22L43 34M29 15H36M9 41V45M39 41V45"/><circle cx="16" cy="15" r="3"/></g>
 <text x="89" y="43" class="card-title">เพิ่มสื่อและข้อมูล</text>
@@ -106,6 +127,7 @@
 </g>
 <g transform="translate(960 516)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M20 14L30 20.5L20 27Z M24 34V43M15 43H33"/></g>
 <text x="89" y="43" class="card-title">นำเสนอ</text>
@@ -125,6 +147,7 @@
 </g>
 <g transform="translate(36 830)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><path d="M12 5H28L38 15V43H12Z M28 5V15H38M18 23H31M18 30H28M18 37H26"/><path d="M30 32H44M39 27L44 32L39 37"/></g>
 <text x="89" y="43" class="card-title">เปิด บันทึก และส่งออก</text>
@@ -144,6 +167,7 @@
 </g>
 <g transform="translate(498 830)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
 <g transform="translate(26 24) scale(.92)" class="icon"><rect x="5" y="8" width="38" height="32" rx="4"/><path d="M12 17L19 24L12 31M24 31H35M5 13H43"/></g>
 <text x="89" y="43" class="card-title">ทำงานอัตโนมัติ</text>
@@ -162,8 +186,9 @@
 </g>
 <g transform="translate(960 830)">
 <rect width="444" height="296" rx="16" class="card"/>
+<rect x="20" y="10" width="56" height="3" rx="1.5" class="card-cloud-accent"/>
 <rect x="20" y="18" width="56" height="56" rx="12" class="tile"/>
-<g transform="translate(26 24) scale(.92)" class="icon"><path d="M13 29H35A9 9 0 0 0 36 11A13 13 0 0 0 12 11A9 9 0 0 0 13 29ZM24 23V42M17 35L24 42L31 35"/></g>
+<g transform="translate(26 24) scale(.92)" class="icon"><path d="M13 29H35A9 9 0 0 0 36 11A13 13 0 0 0 12 11A9 9 0 0 0 13 29Z M18 22V42M13 37L18 42L23 37 M30 42V22M25 27L30 22L35 27"/></g>
 <text x="89" y="43" class="card-title">เปิดไฟล์จากคลาวด์</text>
 <text x="89" y="67" class="eyebrow muted">CLOUD STORAGE</text>
 <rect x="397" y="19" width="30" height="26" rx="7" class="badge-bg"/>
@@ -180,6 +205,6 @@
 <text x="40" y="265" class="body">บันทึกกลับเมื่อแชร์ให้แก้ไขได้</text>
 </g>
 <path d="M36 1168H1404" class="rule"/>
-<text x="36" y="1201" class="footer muted">สรุปจาก README ของ ppt4Me และแผนภาพ Cloud Storage ที่แนบมา • ฟีเจอร์อยู่ในระยะอัลฟา</text>
+<text x="36" y="1201" class="footer muted">สรุปฟีเจอร์จาก README ของ ppt4Me • ฟีเจอร์อยู่ในระยะอัลฟา</text>
 <text x="1404" y="1201" text-anchor="end" class="footer ink" font-weight="600">github.com/veevie55/ppt4me</text>
 </svg>
