@@ -459,9 +459,10 @@ impl SlideApp {
             _ => PageKind::BelowTitle,
         };
         let page_scope = if show_page { show::SHOW_SCOPE } else { craft::menu::ribbon::BackstageCommands::SCOPE };
-        let editor = !show_page && self.backstage.is_none() && self.session.active().is_some();
+        let has_document_title_bar = !show_page && self.session.active().is_some();
+        let editor = has_document_title_bar && self.backstage.is_none();
         AppShell::new(WindowKey::main())
-            .title_bar_if(editor, |_| None, |ui, cx, app| ribbon::title_bar(app, ui, cx))
+            .title_bar_if(has_document_title_bar, |_| None, |ui, cx, app| ribbon::title_bar(app, ui, cx))
             .top(Slot::new("ribbon").label(craft::ui::runtime::env::Word::plain("Ribbon")).visible(editor).size(SlotSize::Content), |_| None, |ui, _, app| ribbon::show(app, ui))
             .status(editor, |_| None, |ui, _, app| status::status_bar(app, ui))
             .page(

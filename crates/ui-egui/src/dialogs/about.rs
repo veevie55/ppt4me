@@ -27,37 +27,20 @@ impl StackDialog for AppAbout {
     }
 
     fn show(&mut self, ui: &mut Ui, _: &DialogStack) -> Option<DialogResult<()>> {
-        let shown = FormDialog::<bool>::own(Word::plain("About"))
-            .buttons(FormButtons::Close)
-            .show(ui, |ui, _, _| {
-                let _ = Picture::svg(
-                    crate::flavor::app_name(),
-                    include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg"),
-                )
+        let shown = FormDialog::<bool>::own(Word::plain("About")).buttons(FormButtons::Close).show(ui, |ui, _, _| {
+            let _ = Picture::svg(crate::flavor::about_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg"))
                 .extent(PictureSize::Thumb(ThumbSize::Medium))
                 .show(ui);
-                let _ = Text::new(Word::plain(crate::flavor::app_name()))
-                    .role(TypeRole::Display)
-                    .show(ui);
-                if let Some(line) = version_line() {
-                    let _ = Text::new(line).show(ui);
-                }
-                let _ = Text::new(Word::plain(
-                    "Presentations and slide shows, rebuilt from scratch in pure Rust.",
-                ))
-                .show(ui);
-                let _ = Text::new(Word::plain(
-                    "Open-source software under MIT OR Apache-2.0. Not affiliated with Microsoft.",
-                ))
-                .show(ui);
-                let _ = Link::new(Word::plain("Join our community on Discord"))
-                    .url(links::DISCORD)
-                    .show(ui);
-                let _ = Link::new(Word::plain("Source on GitHub"))
-                    .url(links::GITHUB)
-                    .show(ui);
-                true
-            });
+            let _ = Text::new(Word::plain(crate::flavor::about_name())).role(TypeRole::Display).show(ui);
+            if let Some(line) = version_line() {
+                let _ = Text::new(line).show(ui);
+            }
+            let _ = Text::new(Word::plain("Presentations and slide shows, rebuilt from scratch in pure Rust.")).show(ui);
+            let _ = Text::new(Word::plain("Open-source software under MIT OR Apache-2.0. Not affiliated with Microsoft.")).show(ui);
+            let _ = Link::new(Word::plain("Join our community on Discord")).url(links::DISCORD).show(ui);
+            let _ = Link::new(Word::plain("Source on GitHub")).url(links::GITHUB).show(ui);
+            true
+        });
         shown.closed.map(|_| DialogResult::Ok(()))
     }
 }

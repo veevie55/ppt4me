@@ -860,8 +860,97 @@ pub fn export(p: &Presentation) -> Result<Vec<u8>, PptxError> {
 pub fn export_as(p: &Presentation, ext: &str) -> Result<Vec<u8>, PptxError> {
     check_table_caps(p)?;
     let ext = ext.trim_start_matches('.').to_ascii_lowercase();
-    let bytes = craft_pptx::export_as(&convert::pres_to_craft(p), &DeckDefaults, &ext)?;
-    patch_exported_slides(p, bytes)
+    export_as_with_vba(p, &ext, None)
+}
+
+/// Write a PowerPoint package, retaining its VBA project when it was imported from a
+/// macro-enabled file. Office's macro-enabled extensions use the same slide parts as their
+/// non-macro equivalents, but have distinct presentation content types.
+pub fn export_as_with_vba(p: &Presentation, ext: &str, vba_project: Option<&[u8]>) -> Result<Vec<u8>, PptxError> {
+    check_table_caps(p)?;
+    let ext = ext.trim_start_matches('.').to_ascii_lowercase();
+    let (base_ext, macro_content_type) = match ext.as_str() {
+        "pptm" => ("pptx", Some("application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml")),
+        "ppsm" => ("ppsx", Some("application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml")),
+        "potm" => ("potx", Some("application/vnd.ms-powerpoint.template.macroEnabled.main+xml")),
+        "pptx" | "ppsx" | "potx" => (ext.as_str(), None),
+        other => return Err(PptxError::Unsupported(format!("export as .{other}"))),
+    };
+    let bytes = craft_pptx::export_as(&convert::pres_to_craft(p), &DeckDefaults, base_ext)?;
+    let bytes = patch_exported_slides(p, bytes)?;
+    if let Some(content_type) = macro_content_type { patch_macro_package(&bytes, content_type, vba_project) } else { Ok(bytes) }
+}
+
+/// Read a VBA project from an imported macro-enabled PowerPoint package.
+pub fn vba_project(bytes: &[u8]) -> Result<Option<Vec<u8>>, PptxError> {
+    let mut pkg = craft_opc::LazyPackage::open(bytes, &craft_pptx::LIMITS).map_err(|e| PptxError::Write(e.to_string()))?;
+    pkg.read("ppt/vbaProject.bin").map_err(|e| PptxError::Write(e.to_string()))
+}
+
+fn patch_macro_package(bytes: &[u8], content_type: &str, vba_project: Option<&[u8]>) -> Result<Vec<u8>, PptxError> {
+    const VBA_REL: &str = "http://schemas.microsoft.com/office/2006/relationships/vbaProject";
+    let mut pkg = craft_opc::LazyPackage::open(bytes, &craft_pptx::LIMITS).map_err(|e| PptxError::Write(e.to_string()))?;
+    let mut content_types = pkg
+        .read("[Content_Types].xml")
+        .map_err(|e| PptxError::Write(e.to_string()))?
+        .ok_or_else(|| PptxError::Write("exported package has no [Content_Types].xml".into()))?;
+    let mut relationships = pkg
+        .read("ppt/_rels/presentation.xml.rels")
+        .map_err(|e| PptxError::Write(e.to_string()))?
+        .ok_or_else(|| PptxError::Write("exported package has no presentation relationships".into()))?;
+
+    let mut types = String::from_utf8(content_types).map_err(|e| PptxError::Write(e.to_string()))?;
+    let base_content_type = match content_type {
+        "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml" => {
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"
+        }
+        "application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml" => {
+            "application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml"
+        }
+        "application/vnd.ms-powerpoint.template.macroEnabled.main+xml" => {
+            "application/vnd.openxmlformats-officedocument.presentationml.template.main+xml"
+        }
+        _ => return Err(PptxError::Unsupported("unknown macro-enabled PowerPoint type".into())),
+    };
+    if !types.contains(base_content_type) {
+        return Err(PptxError::Write("exported package does not contain its expected presentation content type".into()));
+    }
+    types = types.replacen(base_content_type, content_type, 1);
+    if vba_project.is_some() {
+        let vba_override = "<Override PartName=\"/ppt/vbaProject.bin\" ContentType=\"application/vnd.ms-office.vbaProject\"/>";
+        let Some(end) = types.rfind("</Types>") else {
+            return Err(PptxError::Write("exported package has malformed content types".into()));
+        };
+        types.insert_str(end, vba_override);
+        let mut rels = String::from_utf8(relationships).map_err(|e| PptxError::Write(e.to_string()))?;
+        let Some(end) = rels.rfind("</Relationships>") else {
+            return Err(PptxError::Write("exported package has malformed presentation relationships".into()));
+        };
+        rels.insert_str(end, &format!("<Relationship Id=\"rIdPpt4MeVba\" Type=\"{VBA_REL}\" Target=\"vbaProject.bin\"/>"));
+        relationships = rels.into_bytes();
+    }
+    content_types = types.into_bytes();
+
+    let names: Vec<String> = pkg.names().into_iter().map(str::to_owned).collect();
+    let mut entries: Vec<(String, Vec<u8>)> = Vec::with_capacity(names.len() + usize::from(vba_project.is_some()));
+    for name in names {
+        let content_types_part = name.eq_ignore_ascii_case("[Content_Types].xml");
+        let data = if content_types_part {
+            content_types.clone()
+        } else if name == "ppt/_rels/presentation.xml.rels" {
+            relationships.clone()
+        } else {
+            pkg.read(&name)
+                .map_err(|e| PptxError::Write(e.to_string()))?
+                .ok_or_else(|| PptxError::Write(format!("exported package is missing {name}")))?
+        };
+        let name = if content_types_part { "[Content_Types].xml".into() } else { name };
+        entries.push((name, data));
+    }
+    if let Some(vba) = vba_project {
+        entries.push(("ppt/vbaProject.bin".into(), vba.to_vec()));
+    }
+    craft_opc::zip_entries(&entries).map_err(|e| PptxError::Write(e.to_string()))
 }
 
 #[cfg(test)]
@@ -915,6 +1004,27 @@ mod import_theme_tests {
         out.start_file("[Content_Types].xml", zip::write::SimpleFileOptions::default()).unwrap();
         out.write_all(b"<Types/>").unwrap();
         assert!(crate::import_theme(&out.finish().unwrap().into_inner()).is_err());
+    }
+
+    #[test]
+    fn macro_enabled_exports_preserve_vba_and_package_types() {
+        let vba = b"test vba project";
+        for (ext, expected_type) in [
+            ("pptm", "application/vnd.ms-powerpoint.presentation.macroEnabled.main+xml"),
+            ("ppsm", "application/vnd.ms-powerpoint.slideshow.macroEnabled.main+xml"),
+            ("potm", "application/vnd.ms-powerpoint.template.macroEnabled.main+xml"),
+        ] {
+            let bytes = crate::export_as_with_vba(&custom(), ext, Some(vba)).unwrap();
+            assert_eq!(crate::vba_project(&bytes).unwrap().as_deref(), Some(vba.as_slice()));
+            let mut archive = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+            let mut types = String::new();
+            archive.by_name("[Content_Types].xml").unwrap().read_to_string(&mut types).unwrap();
+            assert!(types.contains(expected_type));
+            assert!(types.contains("application/vnd.ms-office.vbaProject"));
+            let mut relationships = String::new();
+            archive.by_name("ppt/_rels/presentation.xml.rels").unwrap().read_to_string(&mut relationships).unwrap();
+            assert!(relationships.contains("relationships/vbaProject"));
+        }
     }
 }
 

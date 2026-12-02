@@ -1,4 +1,4 @@
-# Hosting ppt4Me (Based on DeckCraft) for the web
+# Hosting ppt4Me for the web
 
 `ppt4me-web-<version>.zip` (from the GitHub release, or `packaging/web/package.sh`) holds a
 static site in `ppt4me-web-<version>/`:
@@ -55,7 +55,7 @@ Local test: `python3 -m http.server 8765` inside the folder, then open http://lo
 ```html
 <iframe
   src="https://example.com/deckcraft/"
-  title="ppt4Me (Based on DeckCraft) presentations"
+  title="ppt4Me presentations"
   style="width: 100%; height: 720px; border: 0;"
   allow="fullscreen; clipboard-read; clipboard-write"
   allowfullscreen>

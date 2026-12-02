@@ -147,7 +147,14 @@ fn every_listed_save_type_exports() {
     }
     let title = h.state().session.active().unwrap().title();
     let names = downloaded(&files);
-    for name in [format!("{title}1.jpg"), format!("{title}2.jpg"), format!("{title}1.png"), format!("{title}2.png")] {
+    for name in [
+        format!("{title}1.jpg"),
+        format!("{title}2.jpg"),
+        format!("{title}1.jpeg"),
+        format!("{title}2.jpeg"),
+        format!("{title}1.png"),
+        format!("{title}2.png"),
+    ] {
         assert!(names.iter().any(|p| p.file_name().is_some_and(|n| n == name.as_str())), "{name}: {names:?}");
     }
 }

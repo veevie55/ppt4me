@@ -390,16 +390,26 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
     Ok(())
 }
 
-/// Encode the presentation in `format` (`deckcraft`, `pptx`, `potx`, `ppsx`, `outline`, `pdf`, `gif`).
+/// Encode the presentation in `format` (`deckcraft`, PowerPoint OOXML formats, `outline`, `pdf`, `gif`).
 pub fn save_bytes(doc: &Presentation, format: &str) -> Result<Vec<u8>> {
     match format {
-        f @ ("pptx" | "potx" | "ppsx") => deckcraft_pptx::export_as(doc, f).map_err(|e| EngineError::Other(e.to_string())),
+        f @ ("pptx" | "potx" | "ppsx" | "pptm" | "potm" | "ppsm") => deckcraft_pptx::export_as(doc, f).map_err(|e| EngineError::Other(e.to_string())),
         "outline" | "txt" => Ok(deckcraft_format::slides_to_outline(doc).into_bytes()),
         "rtf" => Ok(deckcraft_format::rtf::slides_to_rtf(doc).into_bytes()),
         "pdf" => deckcraft_pdf::export(doc, &Default::default()).map_err(|e| EngineError::Other(e.to_string())),
         "gif" => gif_bytes(doc, &Value::Null),
         "png" | "jpeg" | "jpg" => Err(EngineError::Other("saving a presentation as a single image isn't supported; use file.export".into())),
         _ => deckcraft_format::save(doc).map_err(|e| EngineError::Other(e.to_string())),
+    }
+}
+
+/// Encode a PowerPoint OOXML document while retaining its imported VBA project, if present.
+pub fn save_bytes_with_vba(doc: &Presentation, format: &str, vba_project: Option<&[u8]>) -> Result<Vec<u8>> {
+    match format {
+        f @ ("pptx" | "potx" | "ppsx" | "pptm" | "potm" | "ppsm") => {
+            deckcraft_pptx::export_as_with_vba(doc, f, vba_project).map_err(|e| EngineError::Other(e.to_string()))
+        }
+        _ => save_bytes(doc, format),
     }
 }
 
@@ -483,7 +493,8 @@ pub fn pdf_bytes(doc: &Presentation, p: &Value) -> Result<Vec<u8>> {
 }
 
 /// The output extensions [`format_for_path`] maps to a writer of that format.
-pub const WRITABLE_EXTENSIONS: &[&str] = &["deckcraft", "pptx", "potx", "ppsx", "pdf", "png", "jpg", "jpeg", "gif", "txt", "md", "rtf"];
+pub const WRITABLE_EXTENSIONS: &[&str] =
+    &["deckcraft", "pptx", "pptm", "potx", "potm", "ppsx", "ppsm", "pdf", "png", "jpg", "jpeg", "gif", "txt", "md", "rtf"];
 
 /// The format a file named `path` is written in, or `None` when its extension names no format
 /// DeckCraft writes (`.odp`, `.svg`, no extension …): [`format_for_path`] would save
@@ -502,10 +513,16 @@ pub fn format_for_path(path: &str) -> &'static str {
     let l = path.to_ascii_lowercase();
     if l.ends_with(".pptx") {
         "pptx"
+    } else if l.ends_with(".pptm") {
+        "pptm"
     } else if l.ends_with(".potx") {
         "potx"
+    } else if l.ends_with(".potm") {
+        "potm"
     } else if l.ends_with(".ppsx") {
         "ppsx"
+    } else if l.ends_with(".ppsm") {
+        "ppsm"
     } else if l.ends_with(".png") {
         "png"
     } else if l.ends_with(".jpg") || l.ends_with(".jpeg") {

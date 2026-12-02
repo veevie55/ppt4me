@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=ppt4Me (Based on DeckCraft)
+Name=ppt4Me
 GenericName=Presentation
 Comment=Create and present slide decks
 Exec=deckcraft %F

@@ -5,7 +5,7 @@
   <id>ai.storyteller.deckcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>ppt4Me (Based on DeckCraft)</name>
+  <name>ppt4Me</name>
   <summary>Create and present slide decks</summary>
   <developer id="ai.storyteller">
     <name>Learning Machines LLC</name>

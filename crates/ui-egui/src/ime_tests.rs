@@ -176,8 +176,8 @@ fn opening_backstage_palette_and_modal_routes_are_explicitly_ineligible() {
             1 => h.state_mut().close_backstage(),
             2 => h.state_mut().palette_open = false,
             _ => {
-                // The request id "about" opens the framework's hosted About, keyed "help.about".
-                assert!(crate::dialogs::open_keys(&h.ctx).iter().any(|key| key == "help.about"));
+                // The request id "about" opens the app's hosted About dialog.
+                assert!(crate::dialogs::open_keys(&h.ctx).iter().any(|key| key == "about"));
                 let id = crate::dialogs::top_dialog(&h.ctx).unwrap();
                 assert!(WindowDialogs::of(&h.ctx, &WindowKey::main()).with(|host| host.cancel_by_id(&h.ctx, id)));
             }

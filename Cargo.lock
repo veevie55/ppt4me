@@ -1709,15 +1709,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "craft-nightly"
-version = "0.1.0"
-source = "git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905#82ae5969349f2f70175011e01983eea32e4ae905"
-dependencies = [
- "uds_windows",
- "winsafe",
-]
-
-[[package]]
 name = "craft-opc"
 version = "0.1.0"
 source = "git+https://github.com/storytold/craft-libs?rev=82ae5969349f2f70175011e01983eea32e4ae905#82ae5969349f2f70175011e01983eea32e4ae905"
@@ -2420,7 +2411,6 @@ dependencies = [
  "chrono",
  "cpal",
  "craft",
- "craft-nightly",
  "craft-update",
  "deckcraft-engine",
  "deckcraft-media",
@@ -2429,12 +2419,10 @@ dependencies = [
  "egui",
  "image",
  "log",
- "rfd",
  "serde_json",
  "thiserror 2.0.21",
  "winit",
  "winresource",
- "winsafe",
 ]
 
 [[package]]
@@ -2452,6 +2440,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
 ]
+
 [[package]]
 name = "deckcraft-cli"
 version = "1.0.0"
@@ -2676,6 +2665,7 @@ dependencies = [
  "deckcraft-geom",
  "deckcraft-media",
  "deckcraft-model",
+ "deckcraft-pptx",
  "deckcraft-render",
  "deckcraft-text",
  "eframe",
@@ -2685,7 +2675,7 @@ dependencies = [
  "rand 0.9.5",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2",
  "skrifa 0.47.0",
  "ttf-parser",
  "ureq",
@@ -6716,9 +6706,6 @@ dependencies = [
  "raw-window-handle",
  "wasm-bindgen",
  "wasm-bindgen-futures",
- "wayland-backend",
- "wayland-client",
- "wayland-protocols",
  "web-sys",
  "windows-sys 0.61.2",
 ]

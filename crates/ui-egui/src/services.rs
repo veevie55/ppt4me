@@ -23,9 +23,9 @@ pub struct CloudOpenServices {
     /// Take the completed download, if one is ready.
     pub take_result: Box<dyn FnMut() -> Option<Result<(String, Vec<u8>), String>>>,
     /// Write a presentation back to a writable cloud share link.
-    pub save: Box<dyn FnMut(String, crate::settings::CloudOAuthSettings, Vec<u8>)>,
+    pub save: Box<dyn FnMut(String, crate::settings::CloudOAuthSettings, String, Vec<u8>)>,
     /// Take the result of the most recent cloud save.
-    pub take_save_result: Box<dyn FnMut() -> Option<Result<(), String>>>,
+    pub take_save_result: Box<dyn FnMut() -> Option<Result<crate::cloud_open::CloudSaveReceipt, String>>>,
 }
 
 /// Browser-local presentations shown by the web start screen.

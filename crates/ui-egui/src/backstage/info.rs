@@ -19,9 +19,9 @@ use craft::ui::style::{TypeRole, Variant};
 use craft::ui::text::TextField;
 
 /// Save As and Change File Type: (id for [`SlideApp::export_as`], label, detail).
-pub const SAVE_TYPES: [(&str, &str, &str); 9] = [
+pub const SAVE_TYPES: [(&str, &str, &str); 11] = [
     ("pptx", "PowerPoint Presentation (*.pptx)", "Opens in PowerPoint and other presentation apps"),
-    ("deckcraft", "ppt4Me (Based on DeckCraft) Presentation (*.deckcraft)", "The native ppt4Me (Based on DeckCraft) format keeps all content together"),
+    ("deckcraft", "ppt4Me Presentation (*.deckcraft)", "The native ppt4Me format keeps all content together"),
     ("pdf", "PDF (*.pdf)", "A fixed copy that keeps its layout on any device"),
     ("outline", "Outline (*.txt)", "The slide titles and bullet text as plain text"),
     ("rtf", "Outline/RTF (*.rtf)", "The slide titles and bullet text for word processors"),
@@ -29,6 +29,8 @@ pub const SAVE_TYPES: [(&str, &str, &str); 9] = [
     ("jpeg", "JPEG Picture (*.jpg)", "The current slide as a compressed picture"),
     ("pngAll", "PNG Pictures, all slides (*.png)", "Every slide as its own picture"),
     ("jpegAll", "JPEG Pictures, all slides (*.jpg)", "Every slide as its own compressed picture"),
+    ("jpegLong", "JPEG Picture (*.jpeg)", "The current slide as a compressed picture"),
+    ("jpegLongAll", "JPEG Pictures, all slides (*.jpeg)", "Every slide as its own compressed picture"),
 ];
 
 /// Info page properties: (`file.properties` key, label, hint).
@@ -123,8 +125,8 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
                             .layout(FieldLayout::Beside)
                             .value(value.clone())
                             .show(ui, |ui, _| {
-                            Text::new(value.clone()).show(ui);
-                        });
+                                Text::new(value.clone()).show(ui);
+                            });
                     };
                     if let Some(size) = v.get("bytes").and_then(Value::as_u64).map(format_bytes) {
                         readout(ui, "Size", size);
@@ -190,7 +192,8 @@ pub(super) fn save_as(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs:
     let (title, path) = app.session.active().map(|doc| (doc.title(), doc.path.clone())).unwrap_or_default();
     Text::new(title).role(TypeRole::Heading).show(ui);
     Text::new(path.as_deref().unwrap_or("Not saved yet").to_string()).shade(Shade::Muted).show(ui);
-    let entries: Vec<_> = SAVE_TYPES.iter().map(|(id, label, _)| Entry::new(*id, craft::ui::runtime::env::Word::plain(crate::i18n::t(*label)))).collect();
+    let entries: Vec<_> =
+        SAVE_TYPES.iter().map(|(id, label, _)| Entry::new(*id, craft::ui::runtime::env::Word::plain(crate::i18n::t(*label)))).collect();
     Field::new(craft::ui::runtime::env::Word::plain("Save as type")).show(ui, |ui, _| {
         Select::new(craft::ui::runtime::env::Word::plain("Save as type"), Bind::bound(&mut bs.file_type), &entries).show(ui);
     });
@@ -233,13 +236,15 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
             Text::new(craft::ui::runtime::env::Word::plain("Product Information")).role(TypeRole::Heading).show(ui);
             Row::new().show(ui, |ui, _| {
-                Picture::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
-                Text::styled(vec![Span::new(crate::flavor::app_name()).strong()]).role(TypeRole::Display).show(ui);
+                Picture::svg(crate::flavor::about_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")).show(ui);
+                Text::styled(vec![Span::new(crate::flavor::about_name()).strong()]).role(TypeRole::Display).show(ui);
             });
             if let Some(line) = crate::dialogs::version_line() {
                 Text::new(line).shade(Shade::Muted).show(ui);
             }
-            Text::new(craft::ui::runtime::env::Word::plain("Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.")).shade(Shade::Muted).show(ui);
+            Text::new(craft::ui::runtime::env::Word::plain("Open source under MIT OR Apache-2.0. Not affiliated with Microsoft."))
+                .shade(Shade::Muted)
+                .show(ui);
             for (label, url) in
                 [("Join our community on Discord", deckcraft_engine::links::DISCORD), ("Source on GitHub", deckcraft_engine::links::GITHUB)]
             {
@@ -249,7 +254,8 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>) {
         Stack::new().sizing(Sizing::Content).show(ui, |ui, _| {
             Text::new(craft::ui::runtime::env::Word::plain("Appearance")).role(TypeRole::Heading).show(ui);
             let dark = app.ui.brightness == crate::state::Brightness::Dark;
-            let entries = [Entry::new(false, craft::ui::runtime::env::Word::plain("Light")), Entry::new(true, craft::ui::runtime::env::Word::plain("Dark"))];
+            let entries =
+                [Entry::new(false, craft::ui::runtime::env::Word::plain("Light")), Entry::new(true, craft::ui::runtime::env::Word::plain("Dark"))];
             if let Some(on) = Select::new(craft::ui::runtime::env::Word::plain("Appearance"), Bind::given(dark), &entries).show(ui).value() {
                 let _ = app.run("view.dark", json!({"on": on}));
             }

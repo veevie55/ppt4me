@@ -10,13 +10,56 @@ use crate::SlideApp;
 pub(crate) struct CloudFileReference {
     pub(crate) url: String,
     pub(crate) name: String,
+    pub(crate) format: String,
+    pub(crate) vba_project: Option<Vec<u8>>,
+}
+
+#[derive(Clone, Debug)]
+pub struct CloudSaveReceipt {
+    pub name: String,
+    pub url: Option<String>,
+    pub created_copy: bool,
 }
 
 /// Snapshot held until the provider confirms an asynchronous upload.
 pub(crate) struct CloudSavePending {
     pub(crate) uid: u64,
     pub(crate) name: String,
+    pub(crate) format: String,
     pub(crate) snapshot: Arc<deckcraft_model::Presentation>,
+}
+
+pub(crate) fn cloud_save_format(name: &str) -> Option<&'static str> {
+    let ext = name.rsplit_once('.').map(|(_, ext)| ext.to_ascii_lowercase())?;
+    match ext.as_str() {
+        "ppt" => Some("pptx"),
+        "pps" => Some("ppsx"),
+        "pptx" => Some("pptx"),
+        "pptm" => Some("pptm"),
+        "ppsx" => Some("ppsx"),
+        "ppsm" => Some("ppsm"),
+        "potx" => Some("potx"),
+        "potm" => Some("potm"),
+        _ => None,
+    }
+}
+
+fn cloud_output_name(name: &str, format: &str) -> String {
+    let stem = name.rsplit_once('.').map(|(stem, _)| stem).unwrap_or(name);
+    format!("{stem}.{format}")
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn office_mime(format: &str) -> Option<&'static str> {
+    match format {
+        "pptx" => Some("application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+        "pptm" => Some("application/vnd.ms-powerpoint.presentation.macroEnabled.12"),
+        "ppsx" => Some("application/vnd.openxmlformats-officedocument.presentationml.slideshow"),
+        "ppsm" => Some("application/vnd.ms-powerpoint.slideshow.macroEnabled.12"),
+        "potx" => Some("application/vnd.openxmlformats-officedocument.presentationml.template"),
+        "potm" => Some("application/vnd.ms-powerpoint.template.macroEnabled.12"),
+        _ => None,
+    }
 }
 
 /// Whether `url` is an HTTPS sharing link from a supported provider.
@@ -30,6 +73,34 @@ pub fn is_supported_share_url(url: &str) -> bool {
         return false;
     }
     host == "drive.google.com" || host == "docs.google.com" || host == "1drv.ms" || host == "onedrive.live.com" || host.ends_with(".sharepoint.com")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{cloud_output_name, cloud_save_format};
+
+    #[test]
+    fn maps_legacy_powerpoint_cloud_saves_to_new_modern_files() {
+        assert_eq!(cloud_save_format("deck.ppt"), Some("pptx"));
+        assert_eq!(cloud_output_name("deck.ppt", "pptx"), "deck.pptx");
+        assert_eq!(cloud_save_format("show.pps"), Some("ppsx"));
+        assert_eq!(cloud_output_name("show.pps", "ppsx"), "show.ppsx");
+    }
+
+    #[test]
+    fn accepts_the_supported_office_cloud_formats() {
+        for (name, format) in [
+            ("deck.pptx", "pptx"),
+            ("deck.pptm", "pptm"),
+            ("show.ppsx", "ppsx"),
+            ("show.ppsm", "ppsm"),
+            ("template.potx", "potx"),
+            ("template.potm", "potm"),
+        ] {
+            assert_eq!(cloud_save_format(name), Some(format));
+        }
+        assert_eq!(cloud_save_format("readme.pdf"), None);
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -135,10 +206,19 @@ pub(crate) fn save_to_cloud(
     if bytes.len() > 262_144_000 {
         return Err("This file exceeds the provider upload limit of 250 MB.".into());
     }
-    if remote.url.contains("docs.google.com/presentation/d/") {
-        return Err("Google Slides files cannot be overwritten with a PowerPoint file. Use Save As to download a copy, or open a PowerPoint file stored in Drive.".into());
-    }
-    let pending = CloudSavePending { uid, name: remote.name.clone(), snapshot };
+    let format = cloud_save_format(&remote.name)
+        .or_else(|| match remote.format.as_str() {
+            "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm" => Some(remote.format.as_str()),
+            _ => None,
+        })
+        .ok_or_else(|| {
+            "Cloud save supports .pptx, .pptm, .ppsx, .ppsm, .potx, and .potm. Legacy .ppt and .pps files save as new .pptx and .ppsx files."
+                .to_owned()
+        })?
+        .to_owned();
+    let output_name = cloud_output_name(&remote.name, &format);
+    let pending = CloudSavePending { uid, name: output_name.clone(), format: format.clone(), snapshot };
+    let status_name = remote.name.clone();
     #[cfg(not(target_arch = "wasm32"))]
     {
         if app.cloud_save_result.is_some() {
@@ -153,16 +233,19 @@ pub(crate) fn save_to_cloud(
         if client_id.is_empty() {
             return Err("Set the provider OAuth client ID in Preferences before saving to the cloud.".into());
         }
-        let url = remote.url;
+        let url = remote.url.clone();
+        let source_name = remote.name.clone();
+        let output_format = format.clone();
         let upload_bytes = bytes;
         let scope = match provider {
             Provider::Google => "https://www.googleapis.com/auth/drive",
             Provider::Microsoft => "Files.ReadWrite.All User.Read offline_access",
         };
-        let (authorize_url, receiver) =
-            begin_native_oauth(provider, client_id.to_owned(), scope, move |token| upload_with_token(&url, provider, token, &upload_bytes))?;
+        let (authorize_url, receiver) = begin_native_oauth(provider, client_id.to_owned(), scope, move |token| {
+            upload_with_token(&url, provider, token, &source_name, &output_name, &output_format, &upload_bytes)
+        })?;
         app.cloud_save_result = Some((pending, receiver));
-        app.set_status(format!("Sign in to save {} to the cloud…", remote.name));
+        app.set_status(format!("Sign in to save {status_name} to the cloud…"));
         ctx.open_url(egui::OpenUrl::new_tab(authorize_url));
     }
     #[cfg(target_arch = "wasm32")]
@@ -173,9 +256,9 @@ pub(crate) fn save_to_cloud(
         let Some(service) = app.services.cloud_open.as_mut() else {
             return Err("Cloud saving is unavailable in this browser.".into());
         };
-        (service.save)(remote.url, app.cloud_oauth.clone(), bytes);
+        (service.save)(remote.url, app.cloud_oauth.clone(), output_name, bytes);
         app.cloud_save_pending = Some(pending);
-        app.set_status(format!("Signing in to save {} to the cloud…", remote.name));
+        app.set_status(format!("Signing in to save {status_name} to the cloud…"));
     }
     Ok(())
 }
@@ -202,9 +285,33 @@ fn authenticated_download_url(url: &str, provider: Provider) -> Result<String, S
 
 #[cfg(not(target_arch = "wasm32"))]
 fn download_with_token(url: &str, provider: Provider, token: &str) -> Result<(String, Vec<u8>), String> {
-    let target = authenticated_download_url(url, provider)?;
     let config = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(60))).build();
     let agent = ureq::Agent::new_with_config(config);
+    let (target, google_name) = if matches!(provider, Provider::Google) {
+        let id = google_file_id(url).ok_or_else(|| "That Google Drive link does not contain a file ID.".to_owned())?;
+        let metadata_url = format!("https://www.googleapis.com/drive/v3/files/{id}?fields=name,mimeType");
+        let mut metadata_response = agent
+            .get(&metadata_url)
+            .header("Authorization", &format!("Bearer {token}"))
+            .call()
+            .map_err(|error| format!("Google Drive could not open this file: {error}"))?;
+        let metadata_body =
+            metadata_response.body_mut().read_to_string().map_err(|error| format!("Could not read Google Drive file information: {error}"))?;
+        let metadata: serde_json::Value =
+            serde_json::from_str(&metadata_body).map_err(|error| format!("Google Drive returned invalid file information: {error}"))?;
+        let name = metadata.get("name").and_then(serde_json::Value::as_str).unwrap_or("cloud-presentation");
+        let is_slides = metadata.get("mimeType").and_then(serde_json::Value::as_str) == Some("application/vnd.google-apps.presentation");
+        let target = if is_slides {
+            format!(
+                "https://www.googleapis.com/drive/v3/files/{id}/export?mimeType=application%2Fvnd.openxmlformats-officedocument.presentationml.presentation"
+            )
+        } else {
+            format!("https://www.googleapis.com/drive/v3/files/{id}?alt=media")
+        };
+        (target, Some((name.to_owned(), is_slides)))
+    } else {
+        (authenticated_download_url(url, provider)?, None)
+    };
     let mut response = agent
         .get(&target)
         .header("Authorization", &format!("Bearer {token}"))
@@ -215,7 +322,13 @@ fn download_with_token(url: &str, provider: Provider, token: &str) -> Result<(St
         .get("content-disposition")
         .and_then(|header| header.to_str().ok())
         .and_then(disposition_filename)
+        .or_else(|| google_name.as_ref().map(|(name, _)| name.clone()))
         .unwrap_or_else(|| "cloud-presentation.pptx".into());
+    let name = if google_name.as_ref().is_some_and(|(_, is_slides)| *is_slides) && !name.to_ascii_lowercase().ends_with(".pptx") {
+        format!("{name}.pptx")
+    } else {
+        name
+    };
     let bytes = response.body_mut().read_to_vec().map_err(|error| format!("Could not read the signed-in file: {error}"))?;
     if bytes.is_empty() {
         return Err("The signed-in file returned an empty download.".into());
@@ -227,18 +340,24 @@ fn download_with_token(url: &str, provider: Provider, token: &str) -> Result<(St
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn upload_with_token(url: &str, provider: Provider, token: &str, bytes: &[u8]) -> Result<(), String> {
-    const PPTX_MIME: &str = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-    let config = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(60))).build();
+fn upload_with_token(
+    url: &str,
+    provider: Provider,
+    token: &str,
+    source_name: &str,
+    output_name: &str,
+    output_format: &str,
+    bytes: &[u8],
+) -> Result<CloudSaveReceipt, String> {
+    let config = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(120))).build();
     let agent = ureq::Agent::new_with_config(config);
     let authorization = format!("Bearer {token}");
-    let target = match provider {
+    match provider {
         Provider::Google => {
-            if url.contains("docs.google.com/presentation/d/") {
-                return Err("Google Slides files cannot be overwritten with a PowerPoint file. Use Save As to download a copy, or open a PowerPoint file stored in Drive.".into());
-            }
             let id = google_file_id(url).ok_or_else(|| "That Google Drive link does not contain a file ID.".to_owned())?;
-            let metadata_url = format!("https://www.googleapis.com/drive/v3/files/{id}?fields=name,mimeType,capabilities(canEdit,canModifyContent)");
+            let metadata_url = format!(
+                "https://www.googleapis.com/drive/v3/files/{id}?supportsAllDrives=true&fields=name,mimeType,parents,webViewLink,capabilities(canEdit,canModifyContent)"
+            );
             let mut response = agent
                 .get(&metadata_url)
                 .header("Authorization", &authorization)
@@ -247,40 +366,69 @@ fn upload_with_token(url: &str, provider: Provider, token: &str, bytes: &[u8]) -
             let body = response.body_mut().read_to_string().map_err(|error| format!("Could not read Google Drive file permissions: {error}"))?;
             let metadata: serde_json::Value =
                 serde_json::from_str(&body).map_err(|error| format!("Google Drive returned invalid file information: {error}"))?;
-            if metadata.pointer("/capabilities/canEdit").and_then(serde_json::Value::as_bool) != Some(true)
-                || metadata.pointer("/capabilities/canModifyContent").and_then(serde_json::Value::as_bool) != Some(true)
-            {
+            let editable = metadata.pointer("/capabilities/canEdit").and_then(serde_json::Value::as_bool) == Some(true)
+                && metadata.pointer("/capabilities/canModifyContent").and_then(serde_json::Value::as_bool) == Some(true);
+            if !editable {
                 return Err("This Google Drive link does not grant edit access to the signed-in account.".into());
             }
-            if metadata.get("mimeType").and_then(serde_json::Value::as_str) != Some(PPTX_MIME) {
-                return Err("Saving back requires a PowerPoint (.pptx) file. Google Slides files must be saved as a separate copy.".into());
+            let source_ext = metadata.get("name").and_then(serde_json::Value::as_str).unwrap_or(source_name);
+            let format = output_format;
+            let is_legacy = matches!(source_ext.rsplit_once('.').map(|(_, ext)| ext.to_ascii_lowercase()).as_deref(), Some("ppt" | "pps"));
+            let mime_type = metadata.get("mimeType").and_then(serde_json::Value::as_str).unwrap_or_default();
+            let google_slides = mime_type == "application/vnd.google-apps.presentation";
+            let parents =
+                metadata.get("parents").and_then(serde_json::Value::as_array).and_then(|parents| parents.first()).and_then(serde_json::Value::as_str);
+
+            if google_slides || is_legacy {
+                let created_name = if google_slides {
+                    let stem = source_ext.rsplit_once('.').map(|(stem, _)| stem).unwrap_or(source_ext);
+                    format!("{stem} (ppt4Me edited)")
+                } else {
+                    output_name.to_owned()
+                };
+                let create_mime = if google_slides {
+                    "application/vnd.google-apps.presentation"
+                } else {
+                    office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to Google Drive.".to_owned())?
+                };
+                let mut file = serde_json::json!({"name": created_name, "mimeType": create_mime});
+                if let Some(parent) = parents {
+                    file["parents"] = serde_json::json!([parent]);
+                }
+                let content_type = office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to Google Drive.".to_owned())?;
+                return create_google_file(&agent, &authorization, file, content_type, bytes);
             }
-            let session_url = format!("https://www.googleapis.com/upload/drive/v3/files/{id}?uploadType=resumable");
-            let upload_length = bytes.len().to_string();
-            let response = agent
-                .patch(&session_url)
+
+            let expected_mime = office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to Google Drive.".to_owned())?;
+            if mime_type != expected_mime {
+                return Err(format!(
+                    "The Google Drive file is {mime_type}, but its .{format} extension needs {expected_mime}. The original was left unchanged."
+                ));
+            }
+            let upload_url = format!("https://www.googleapis.com/upload/drive/v3/files/{id}?uploadType=resumable&supportsAllDrives=true");
+            let session = agent
+                .patch(&upload_url)
                 .header("Authorization", &authorization)
-                .header("X-Upload-Content-Type", PPTX_MIME)
-                .header("X-Upload-Content-Length", &upload_length)
+                .header("X-Upload-Content-Type", expected_mime)
+                .header("X-Upload-Content-Length", &bytes.len().to_string())
                 .send_empty()
                 .map_err(|error| format!("Could not start the Google Drive upload: {error}"))?;
-            let upload_url = response
+            let session_url = session
                 .headers()
                 .get("location")
                 .and_then(|value| value.to_str().ok())
                 .ok_or_else(|| "Google Drive did not return a resumable upload URL.".to_owned())?;
-            let parsed_url = url::Url::parse(upload_url).map_err(|error| format!("Google Drive returned an invalid upload URL: {error}"))?;
-            if parsed_url.scheme() != "https" || parsed_url.host_str() != Some("www.googleapis.com") {
+            let parsed = url::Url::parse(session_url).map_err(|error| format!("Google Drive returned an invalid upload URL: {error}"))?;
+            if parsed.scheme() != "https" || parsed.host_str() != Some("www.googleapis.com") {
                 return Err("Google Drive returned an unexpected upload URL.".into());
             }
-            let mut uploaded = agent
-                .put(upload_url)
+            agent
+                .put(session_url)
                 .header("Authorization", &authorization)
-                .header("Content-Type", PPTX_MIME)
+                .header("Content-Type", expected_mime)
                 .send(bytes)
                 .map_err(|error| format!("Could not write the shared file. Check that its link grants edit access: {error}"))?;
-            let _ = uploaded.body_mut().read_to_vec();
-            return Ok(());
+            Ok(CloudSaveReceipt { name: output_name.to_owned(), url: None, created_copy: false })
         }
         Provider::Microsoft => {
             use base64::Engine as _;
@@ -300,33 +448,157 @@ fn upload_with_token(url: &str, provider: Provider, token: &str, bytes: &[u8]) -
                 .and_then(serde_json::Value::as_str)
                 .or_else(|| metadata.get("name").and_then(serde_json::Value::as_str))
                 .unwrap_or_default();
+            let parent = item
+                .pointer("/parentReference/id")
+                .and_then(serde_json::Value::as_str)
+                .or_else(|| metadata.pointer("/parentReference/id").and_then(serde_json::Value::as_str));
             let drive_id = item
                 .pointer("/parentReference/driveId")
                 .and_then(serde_json::Value::as_str)
                 .or_else(|| metadata.pointer("/parentReference/driveId").and_then(serde_json::Value::as_str));
             let item_id = item.get("id").and_then(serde_json::Value::as_str).or_else(|| metadata.get("id").and_then(serde_json::Value::as_str));
-            let is_pptx = name.to_ascii_lowercase().ends_with(".pptx");
             let is_file = item.get("file").or_else(|| metadata.get("file")).is_some();
+            let Some(format) = cloud_save_format(name) else {
+                return Err("This OneDrive file type cannot be saved. Supported types are .pptx, .pptm, .ppsx, .ppsm, .potx, and .potm; .ppt and .pps save as new files.".into());
+            };
+            if format != output_format {
+                return Err("OneDrive returned a different file type than the one opened. The source was left unchanged.".into());
+            }
+            if !is_file {
+                return Err("The OneDrive share does not point to a presentation file.".into());
+            }
             let (Some(drive_id), Some(item_id)) = (drive_id, item_id) else {
                 return Err("OneDrive did not return a writable file identifier.".into());
             };
-            if !is_pptx || !is_file {
-                return Err("Saving back requires a PowerPoint (.pptx) file.".into());
+            let mime = office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to OneDrive.".to_owned())?;
+            if matches!(format, "pptx" | "pptm" | "ppsx" | "ppsm" | "potx" | "potm") {
+                let is_legacy = name.to_ascii_lowercase().ends_with(".ppt") || name.to_ascii_lowercase().ends_with(".pps");
+                if is_legacy {
+                    let parent =
+                        parent.ok_or_else(|| "OneDrive did not return the source folder needed to save a new PowerPoint copy.".to_owned())?;
+                    let url = format!(
+                        "https://graph.microsoft.com/v1.0/drives/{}/items/{}:/{}:/createUploadSession",
+                        url::form_urlencoded::byte_serialize(drive_id.as_bytes()).collect::<String>(),
+                        url::form_urlencoded::byte_serialize(parent.as_bytes()).collect::<String>(),
+                        url::form_urlencoded::byte_serialize(output_name.as_bytes()).collect::<String>()
+                    );
+                    return create_onedrive_file(&agent, &authorization, &url, output_name, mime, bytes);
+                }
+                if !name.to_ascii_lowercase().ends_with(&format!(".{format}")) {
+                    return Err(format!("OneDrive's file extension does not match the .{format} format. The original was left unchanged."));
+                }
             }
-            format!(
+            let target = format!(
                 "https://graph.microsoft.com/v1.0/drives/{}/items/{}/content",
                 url::form_urlencoded::byte_serialize(drive_id.as_bytes()).collect::<String>(),
                 url::form_urlencoded::byte_serialize(item_id.as_bytes()).collect::<String>()
-            )
+            );
+            agent
+                .put(&target)
+                .header("Authorization", &authorization)
+                .header("Content-Type", mime)
+                .send(bytes)
+                .map_err(|error| format!("Could not write the shared file. Check that its link grants edit access: {error}"))?;
+            Ok(CloudSaveReceipt { name: output_name.to_owned(), url: None, created_copy: false })
         }
-    };
-    agent
-        .put(&target)
-        .header("Authorization", &authorization)
-        .header("Content-Type", PPTX_MIME)
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn create_google_file(
+    agent: &ureq::Agent,
+    authorization: &str,
+    metadata: serde_json::Value,
+    content_type: &str,
+    bytes: &[u8],
+) -> Result<CloudSaveReceipt, String> {
+    let metadata_body = serde_json::to_vec(&metadata).map_err(|error| format!("Could not encode Google Drive file information: {error}"))?;
+    let session = agent
+        .post("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,webViewLink")
+        .header("Authorization", authorization)
+        .header("Content-Type", "application/json; charset=UTF-8")
+        .header("X-Upload-Content-Type", content_type)
+        .header("X-Upload-Content-Length", &bytes.len().to_string())
+        .send(&metadata_body[..])
+        .map_err(|error| format!("Could not start a new Google Drive file upload: {error}"))?;
+    let session_url = session
+        .headers()
+        .get("location")
+        .and_then(|value| value.to_str().ok())
+        .ok_or_else(|| "Google Drive did not return a resumable upload URL.".to_owned())?;
+    let parsed = url::Url::parse(session_url).map_err(|error| format!("Google Drive returned an invalid upload URL: {error}"))?;
+    if parsed.scheme() != "https" || parsed.host_str() != Some("www.googleapis.com") {
+        return Err("Google Drive returned an unexpected upload URL.".into());
+    }
+    let mut uploaded = agent
+        .put(session_url)
+        .header("Authorization", authorization)
+        .header("Content-Type", content_type)
         .send(bytes)
-        .map_err(|error| format!("Could not write the shared file. Check that its link grants edit access: {error}"))?;
-    Ok(())
+        .map_err(|error| format!("Could not save a new file to Google Drive: {error}"))?;
+    let result = uploaded.body_mut().read_to_string().unwrap_or_default();
+    let metadata: serde_json::Value = serde_json::from_str(&result).unwrap_or_default();
+    let id = metadata
+        .get("id")
+        .and_then(serde_json::Value::as_str)
+        .ok_or_else(|| "Google Drive saved the file but did not return its file ID.".to_owned())?;
+    let name = metadata.get("name").and_then(serde_json::Value::as_str).unwrap_or("Presentation").to_owned();
+    let url = metadata
+        .get("webViewLink")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+        .or_else(|| Some(format!("https://drive.google.com/file/d/{id}/view")));
+    Ok(CloudSaveReceipt { name, url, created_copy: true })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn create_onedrive_file(
+    agent: &ureq::Agent,
+    authorization: &str,
+    session_url: &str,
+    output_name: &str,
+    content_type: &str,
+    bytes: &[u8],
+) -> Result<CloudSaveReceipt, String> {
+    let body = serde_json::json!({"item": {"@microsoft.graph.conflictBehavior": "rename", "name": output_name}});
+    let body = serde_json::to_vec(&body).map_err(|error| format!("Could not encode OneDrive upload information: {error}"))?;
+    let mut response = agent
+        .post(session_url)
+        .header("Authorization", authorization)
+        .header("Content-Type", "application/json")
+        .send(&body[..])
+        .map_err(|error| format!("Could not start a new OneDrive upload: {error}"))?;
+    let session_body = response.body_mut().read_to_string().map_err(|error| format!("Could not read OneDrive's upload session: {error}"))?;
+    let session: serde_json::Value =
+        serde_json::from_str(&session_body).map_err(|error| format!("OneDrive returned invalid upload session data: {error}"))?;
+    let upload_url =
+        session.get("uploadUrl").and_then(serde_json::Value::as_str).ok_or_else(|| "OneDrive did not return an upload URL.".to_owned())?;
+    let parsed = url::Url::parse(upload_url).map_err(|error| format!("OneDrive returned an invalid upload URL: {error}"))?;
+    if parsed.scheme() != "https" {
+        return Err("OneDrive returned an unexpected upload URL.".into());
+    }
+    const CHUNK: usize = 10_485_760;
+    let mut start = 0usize;
+    let mut saved_item = serde_json::Value::Null;
+    while start < bytes.len() {
+        let end = (start + CHUNK).min(bytes.len());
+        let range = format!("bytes {}-{}/{}", start, end - 1, bytes.len());
+        let mut part = ureq::Agent::new_with_config(ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(120))).build())
+            .put(upload_url)
+            .header("Content-Length", &(end - start).to_string())
+            .header("Content-Range", &range)
+            .header("Content-Type", content_type)
+            .send(&bytes[start..end])
+            .map_err(|error| format!("Could not upload the new OneDrive file: {error}"))?;
+        if end == bytes.len() {
+            let body = part.body_mut().read_to_string().map_err(|error| format!("Could not read OneDrive's saved file information: {error}"))?;
+            saved_item = serde_json::from_str(&body).map_err(|error| format!("OneDrive returned invalid saved file information: {error}"))?;
+        }
+        start = end;
+    }
+    let name = saved_item.get("name").and_then(serde_json::Value::as_str).unwrap_or(output_name).to_owned();
+    let url = saved_item.get("webUrl").and_then(serde_json::Value::as_str).map(str::to_owned);
+    Ok(CloudSaveReceipt { name, url, created_copy: true })
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -610,7 +882,9 @@ impl SlideApp {
         };
         let blank = self.host_start.filter(|uid| self.session.documents().iter().any(|doc| doc.uid == *uid && doc.path.is_none() && !doc.is_dirty()));
         let before = self.session.documents().len();
-        let mut cloud_saveable = name.to_ascii_lowercase().ends_with(".pptx");
+        let save_format = cloud_save_format(&name).map(str::to_owned);
+        let mut cloud_saveable = save_format.is_some();
+        let vba_project = deckcraft_pptx::vba_project(&bytes).ok().flatten();
         let opened = deckcraft_engine::cmd::file::loaded_file(&name, &bytes).and_then(|mut loaded| {
             cloud_saveable &= loaded.damaged.is_empty();
             // The share URL is tracked separately; file adoption treats this as an imported copy.
@@ -627,8 +901,9 @@ impl SlideApp {
         if cloud_saveable
             && let Some(url) = target
             && let Some(document) = self.session.active()
+            && let Some(format) = save_format
         {
-            self.cloud_files.insert(document.uid, CloudFileReference { url, name: name.clone() });
+            self.cloud_files.insert(document.uid, CloudFileReference { url, name: name.clone(), format, vba_project });
         }
         if self.session.documents().len() > before
             && let Some(opened_uid) = self.session.active().map(|doc| doc.uid)

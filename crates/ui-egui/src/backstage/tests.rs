@@ -266,7 +266,11 @@ fn change_file_type_exports_all_slides_as_pictures() {
         assert_eq!(h.query_by_label("Transparent background").is_some(), matches!(format, "png" | "pngAll"));
     }
     let mut jpeg_corner_alpha = None;
-    for (label, extension, transparent) in [("JPEG Pictures, all slides (*.jpg)", "jpg", false), ("PNG Pictures, all slides (*.png)", "png", true)] {
+    for (label, extension, transparent) in [
+        ("JPEG Pictures, all slides (*.jpg)", "jpg", false),
+        ("JPEG Pictures, all slides (*.jpeg)", "jpeg", false),
+        ("PNG Pictures, all slides (*.png)", "png", true),
+    ] {
         h.state_mut().run("app.backstage", json!({"page": "export"})).unwrap();
         h.run_steps(3);
         page_choice(&h, "Change File Type").click();

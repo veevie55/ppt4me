@@ -36,7 +36,7 @@ pub(super) fn web_home(app: &mut SlideApp, ui: &mut Ui) {
         ui.vertical(|ui| {
             ui.add_space(16.0);
             ui.horizontal(|ui| {
-                ui.heading(RichText::new("ppt4Me (Based on DeckCraft)").strong().color(t.text));
+                ui.heading(RichText::new("ppt4Me").strong().color(t.text));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.button(crate::tl!("Options")).clicked() {
                         let _ = app.run("app.preferences", serde_json::json!({}));
@@ -118,7 +118,9 @@ fn draft_list(app: &mut SlideApp, ui: &mut Ui) {
                     row.horizontal(|row| {
                         let label = format!("{} ({})", name, crate::tl!("draft"));
                         let open = row.button(RichText::new(label).strong());
-                        if open.clicked() { action = Some((DraftAction::Open, id.to_string())); }
+                        if open.clicked() {
+                            action = Some((DraftAction::Open, id.to_string()));
+                        }
                         row.with_layout(Layout::right_to_left(Align::Center), |row| {
                             let more = row.button("⋮").on_hover_text(more_label);
                             more.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, more_label));
@@ -165,8 +167,12 @@ fn draft_list(app: &mut SlideApp, ui: &mut Ui) {
                 } else if phase == 1 {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(crate::tl!("Delete all your drafts?"));
-                        if ui.button(crate::tl!("Yes, keep going")).clicked() { ui.ctx().data_mut(|data| data.insert_temp(all_id, 2u8)); }
-                        if ui.button(crate::tl!("Cancel")).clicked() { ui.ctx().data_mut(|data| data.remove::<u8>(all_id)); }
+                        if ui.button(crate::tl!("Yes, keep going")).clicked() {
+                            ui.ctx().data_mut(|data| data.insert_temp(all_id, 2u8));
+                        }
+                        if ui.button(crate::tl!("Cancel")).clicked() {
+                            ui.ctx().data_mut(|data| data.remove::<u8>(all_id));
+                        }
                     });
                 } else {
                     ui.horizontal_wrapped(|ui| {

@@ -268,6 +268,14 @@ pub fn install_fonts_with(ctx: &egui::Context, extra: &[std::sync::Arc<deckcraft
 /// The interface font definitions; see [`install_fonts_with`].
 pub fn font_definitions(extra: &[std::sync::Arc<deckcraft_fonts::FontFace>]) -> FontDefinitions {
     let mut defs = FontDefinitions::default();
+    let craft_defaults = craft::ui::fonts::deflated_default_definitions();
+    for (name, data) in craft_defaults.font_data {
+        defs.font_data.entry(name).or_insert(data);
+    }
+    let semibold_family = FontFamily::Name(craft::ui::fonts::SEMIBOLD.into());
+    if let Some(chain) = craft_defaults.families.get(&semibold_family) {
+        defs.families.insert(semibold_family.clone(), chain.clone());
+    }
     let mut names = vec![];
     for (i, f) in deckcraft_fonts::CRAFT_FONTS.iter().enumerate() {
         let wanted = (f.family == "Inter" && (f.style == "Regular" || f.style == "SemiBold" || f.style == "Bold"))
@@ -297,6 +305,9 @@ pub fn font_definitions(extra: &[std::sync::Arc<deckcraft_fonts::FontFace>]) -> 
     let mut bold: Vec<String> = names.iter().filter(|(fam, st, _)| *fam == "Inter" && *st == "SemiBold").map(|(_, _, n)| n.clone()).collect();
     bold.extend(defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default());
     defs.families.insert(FontFamily::Name("bold".into()), bold);
+    let mut semibold: Vec<String> = names.iter().filter(|(fam, st, _)| *fam == "Inter" && *st == "SemiBold").map(|(_, _, n)| n.clone()).collect();
+    semibold.extend(defs.families.get(&semibold_family).cloned().unwrap_or_default());
+    defs.families.insert(semibold_family, semibold);
     // Hack is already bundled for Monospace and covers the interface's arrows and triangles.
     // Keep it after every proportional face so ordinary text metrics stay unchanged.
     if defs.font_data.contains_key("Hack") {
@@ -419,6 +430,8 @@ mod tests {
         // The production font policy still owns the UI families: craft faces first, then egui's.
         let ours = super::font_definitions(&[]);
         assert!(ours.families.contains_key(&FontFamily::Name("bold".into())));
+        assert!(ours.families.contains_key(&FontFamily::Name(craft::ui::fonts::SEMIBOLD.into())));
+        assert!(ours.font_data.contains_key("Inter-SemiBold"));
         assert!(ours.font_data.contains_key("Hack"));
     }
 

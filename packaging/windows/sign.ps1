@@ -9,7 +9,7 @@
                                           AZURE_SIGNING_ENDPOINT (e.g. https://eus.codesigning.azure.net),
                                           AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE
   With neither, it prints a warning and leaves the files unsigned (exit code 0), so test builds
-  still produce installers. Nightly callers require signing with -Required and can
+  still produce installers. Release callers can require signing with -Required and can
   check signing configuration with -Required -CheckOnly. Compilation uses the
   separate -CheckBuildEnvironment mode, without importing signing keys.
 
@@ -68,7 +68,7 @@ $haveCert = [bool]$env:WINDOWS_CERTIFICATE
 $haveAzure = -not ($azureVars | Where-Object { -not [Environment]::GetEnvironmentVariable($_) })
 
 if ($Required -and -not $haveCert -and -not $haveAzure) {
-  throw 'Nightly signing is required: configure WINDOWS_CERTIFICATE or the complete existing Azure signing configuration'
+  throw 'Signing is required: configure WINDOWS_CERTIFICATE or the complete existing Azure signing configuration'
 }
 if ($CheckOnly) {
   if ($Files) { throw '-CheckOnly does not sign files' }
@@ -83,7 +83,7 @@ if (-not $haveCert -and -not $haveAzure) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'ppt4Me (Based on DeckCraft)', '/du', 'https://github.com/storytold/deckcraft')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'ppt4Me', '/du', 'https://github.com/storytold/deckcraft')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "deckcraft-sign-$([IO.Path]::GetRandomFileName())"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 

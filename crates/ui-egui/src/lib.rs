@@ -41,10 +41,10 @@ pub mod os_window;
 pub mod panels;
 /// Platform choices supplied by native and browser entry points.
 pub mod platform;
+pub mod pointer;
 pub mod presenter;
 /// Presenter content shared with the browser popup.
 pub mod presenter_view;
-pub mod pointer;
 pub mod ribbon;
 pub mod settings;
 pub mod show;
@@ -80,10 +80,10 @@ pub use panels as panes;
 pub use panels::{animtimeline, fillui, notes, selpane, thumbs};
 pub use platform::Platform;
 pub use ribbon::qat;
-pub use services::{BrowserDraft, BrowserRecoveryServices, DraftAction, Services};
-pub use settings::CloudOAuthSettings;
 #[cfg(target_arch = "wasm32")]
 pub use services::CloudOpenServices;
+pub use services::{BrowserDraft, BrowserRecoveryServices, DraftAction, Services};
+pub use settings::CloudOAuthSettings;
 use state::FilePlace;
 pub use state::{Brightness, RECENT_MAX, UiState, ViewMode, ZOOM_RANGE};
 
@@ -227,7 +227,7 @@ pub struct SlideApp {
     pub(crate) cloud_save_pending: Option<cloud_open::CloudSavePending>,
     /// A native OAuth upload request and its document snapshot.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) cloud_save_result: Option<(cloud_open::CloudSavePending, std::sync::mpsc::Receiver<Result<(), String>>)>,
+    pub(crate) cloud_save_result: Option<(cloud_open::CloudSavePending, std::sync::mpsc::Receiver<Result<cloud_open::CloudSaveReceipt, String>>)>,
     /// Last frame context, used to open the native OAuth window when saving.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) cloud_open_ctx: Option<egui::Context>,

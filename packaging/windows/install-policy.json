@@ -1,6 +1,6 @@
 {
   "id": "deckcraft",
-  "name": "ppt4Me (Based on DeckCraft)",
+  "name": "ppt4Me",
   "upgradeCode": "6F9C69E7-7825-40D2-BF26-C274DA676425",
   "sources": [
     "deckcraft.wxs"
@@ -20,7 +20,7 @@
       "-1",
       "Software\\Classes\\Applications\\deckcraft.exe",
       "FriendlyAppName",
-      "ppt4Me (Based on DeckCraft)"
+      "ppt4Me"
     ],
     [
       "-1",

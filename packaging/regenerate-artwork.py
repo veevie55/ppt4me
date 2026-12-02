@@ -6,13 +6,11 @@ Install assets/fonts/Sarabun*.ttf in fontconfig before rendering the Thai diagra
 Run from any directory: python3 packaging/regenerate-artwork.py
 """
 import base64
-import hashlib
 import importlib.util
 import io
 import json
 import struct
 import subprocess
-import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
@@ -52,10 +50,6 @@ def png(im):
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)
     return buf.getvalue()
-
-
-def sha(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def ico_frame(im):
@@ -205,23 +199,12 @@ def editable_source():
 
 def main():
     stable = {n:render(SVG,n) for n in sorted(set(SIZES + ICO_SIZES + (1024,)))}
-    nightly_path = None
-    with tempfile.TemporaryDirectory() as td:
-        nightly_path = Path(td) / "nightly.svg"
-        s = SVG.read_text()
-        marker = 'rx="111.84" fill="#F26B1D"'
-        assert s.count(marker) == 1
-        nightly_path.write_text(s.replace(marker, 'rx="111.84" fill="#A6420C"'))
-        nightly = {n:render(nightly_path,n) for n in stable}
     for n in SIZES:
         path = ICON / f"hicolor/{n}x{n}/apps/ai.storyteller.deckcraft.png"
         path.write_bytes(png(stable[n]))
     (ICON/"deckcraft-1024.png").write_bytes(png(stable[1024]))
-    (ICON/"deckcraft-nightly.png").write_bytes(png(nightly[256]))
-    (ICON/"deckcraft-nightly-1024.png").write_bytes(png(nightly[1024]))
-    for suffix, frames in (("",stable),("-nightly",nightly)):
-        write_ico(ICON/f"deckcraft{suffix}.ico",frames)
-        write_icns(ICON/f"deckcraft{suffix}.icns",frames)
+    write_ico(ICON/"deckcraft.ico",stable)
+    write_icns(ICON/"deckcraft.icns",stable)
     editable_source()
     # Generate the retained PNG fallback from the same diagram, at its native dimensions.
     (READ/"workflow-th.png").write_bytes(png(render(READ/"workflow-th.svg",1200)))
@@ -239,24 +222,7 @@ def main():
         assert im.n_frames == 2 and im.size == (660,400) and im.info["dpi"] == (72,72)
         im.seek(1)
         assert im.size == (1320,800) and im.info["dpi"] == (144,144)
-    provenance = json.loads((ICON/"nightly-provenance.json").read_text())
-    provenance["inputs"] = [{"path":str(SVG.relative_to(ROOT)), "sha256":sha(SVG),
-                             "purpose":"common editable-vector artwork for stable and Nightly"}]
-    provenance["method"] = {
-        "kind":"original code-generated derivative of the project-owned icon",
-        "original_palette":{"ink":"#242424","paper":"#F5F5F5","background":"#F26B1D"},
-        "nightly_background":"#A6420C",
-        "transform":"Change only the outer tile fill in the canonical SVG. Render each size independently; retain the gold frame, slide content and alpha.",
-        "generator":"packaging/regenerate-artwork.py",
-        "generator_sha256":sha(Path(__file__))
-    }
-    provenance["outputs"] = {str(p.relative_to(ROOT)):sha(p) for p in
-        [ICON/"deckcraft-nightly.png",ICON/"deckcraft-nightly.ico",ICON/"deckcraft-nightly-1024.png",ICON/"deckcraft-nightly.icns"]}
-    provenance["ico_frame_sizes"] = list(ICO_SIZES)
-    provenance["icns_png_slots"] = ICNS_SLOTS
-    provenance["validation"] = "PNG dimensions, ICO frames, ICNS decoding, native ZIP CRC and two-resolution TIFF checked by the generator; native OS qualification remains unrun."
-    (ICON/"nightly-provenance.json").write_text(json.dumps(provenance,indent=2)+"\n")
-    print("Regenerated stable and Nightly icons, editable source, workflow PNG and DMG TIFF.")
+    print("Regenerated stable icons, editable source, workflow PNG and DMG TIFF.")
 
 
 if __name__ == "__main__":

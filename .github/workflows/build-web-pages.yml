@@ -1,4 +1,4 @@
-# Build a selected ppt4Me (Based on DeckCraft) web app revision and publish it to this repository's
+# Build a selected ppt4Me web app revision and publish it to this repository's
 # GitHub Pages site. Deployments are manual; pushes, tags and PRs do not publish.
 name: Build Web App on GitHub Pages
 run-name: "Publish Web App · ${{ inputs.ref }}${{ inputs.version && format(' · {0}', inputs.version) || '' }}"

@@ -132,15 +132,14 @@ export async function ppt4me_download_cloud_share(input, googleClientId, microso
   if (bytes.length > 268435456) throw new Error('The shared file is larger than the 256 MB import limit.');\
   return { name, bytes };\
 }\
-export async function ppt4me_save_cloud_share(input, googleClientId, microsoftClientId, sourceBytes) {\
+export async function ppt4me_save_cloud_share(input, googleClientId, microsoftClientId, outputName, sourceBytes) {\
   const url = new URL(input);\
   if (url.protocol !== 'https:') throw new Error('Use an HTTPS sharing link.');\
   const host = url.hostname.toLowerCase();\
   const google = host === 'drive.google.com' || host === 'docs.google.com';\
   const microsoft = host === '1drv.ms' || host === 'onedrive.live.com' || host.endsWith('.sharepoint.com');\
   if (!google && !microsoft) throw new Error('Enter an HTTPS sharing link from Google Drive or OneDrive.');\
-  if (google && url.pathname.includes('/presentation/d/')) throw new Error('Google Slides files cannot be overwritten with a PowerPoint file. Use Save As to download a copy, or open a PowerPoint file stored in Drive.');\
-  const id = url.pathname.match(/\\/(?:file|presentation|document|spreadsheets)\\/d\\/([^/]+)/)?.[1] || url.searchParams.get('id');\
+  const id = url.pathname.match('/(?:file|presentation|document|spreadsheets)/d/([^/]+)')?.[1] || url.searchParams.get('id');\
   if (google && (!id || !/^[A-Za-z0-9_-]+$/.test(id))) throw new Error('That Google Drive link does not contain a file ID.');\
   const clientId = google ? googleClientId : microsoftClientId;\
   if (!clientId) throw new Error('Set the provider OAuth client ID in Preferences before saving to the cloud.');\
@@ -162,12 +161,15 @@ export async function ppt4me_save_cloud_share(input, googleClientId, microsoftCl
   } else {\
     const popup = window.open('about:blank', 'ppt4me-cloud-oauth', 'popup,width=560,height=720');\
     if (!popup) throw new Error('The sign-in popup was blocked. Allow popups for this site and save again.');\
+    const toBase64Url = bytes => btoa(String.fromCharCode(...bytes)).split('+').join('-').split('/').join('_').split('=').join('');\
     const random = new Uint8Array(48);\
     crypto.getRandomValues(random);\
-    const verifier = btoa(String.fromCharCode(...random)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
-    const state = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
+    const verifier = toBase64Url(random);\
+    const randomState = new Uint8Array(24);\
+    crypto.getRandomValues(randomState);\
+    const state = toBase64Url(randomState);\
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));\
-    const challenge = btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
+    const challenge = toBase64Url(new Uint8Array(digest));\
     const redirect = location.origin + location.pathname;\
     const scope = 'https://graph.microsoft.com/Files.ReadWrite.All https://graph.microsoft.com/User.Read';\
     const auth = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');\
@@ -183,10 +185,15 @@ export async function ppt4me_save_cloud_share(input, googleClientId, microsoftCl
     popup.location = auth.toString();\
     const code = await new Promise((resolve, reject) => {\
       const timer = setTimeout(() => finish(new Error('Sign-in timed out.')), 180000);\
-      const finish = (error, value) => { clearTimeout(timer); window.removeEventListener('message', receive); if (error) reject(error); else resolve(value); };\
+      const finish = (error, value) => {\
+        clearTimeout(timer);\
+        window.removeEventListener('message', receive);\
+        if (error) reject(error);\
+        else resolve(value);\
+      };\
       const receive = event => {\
         if (event.origin !== location.origin || event.source !== popup || event.data?.type !== 'ppt4me-cloud-oauth') return;\
-        const params = new URLSearchParams(String(event.data.search || '').replace(/^\\?/, '') || String(event.data.hash || '').replace(/^#/, ''));\
+        const params = new URLSearchParams(String(event.data.search || '').split('?').join('') || String(event.data.hash || '').split('#').join(''));\
         if (params.get('state') !== state) return finish(new Error('OAuth state validation failed. Start sign-in again.'));\
         if (params.has('error')) return finish(new Error(params.get('error_description') || params.get('error')));\
         const returnedCode = params.get('code');\
@@ -203,48 +210,139 @@ export async function ppt4me_save_cloud_share(input, googleClientId, microsoftCl
     if (!tokenResponse.ok || !tokenData.access_token) throw new Error(tokenData.error_description || tokenData.error || 'OAuth token exchange failed. Check the client ID and redirect URL.');\
     token = tokenData.access_token;\
   }\
-  const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(input))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\
-  let target;\
-  let name = 'cloud-presentation.pptx';\
-  if (google) {\
-    const metadataResponse = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=name,mimeType,capabilities(canEdit,canModifyContent)', { credentials: 'omit', headers: { Authorization: 'Bearer ' + token } });\
-    if (!metadataResponse.ok) throw new Error('Google Drive could not verify this file or your access (HTTP ' + metadataResponse.status + ').');\
-    const metadata = await metadataResponse.json();\
-    if (!metadata.capabilities?.canEdit || !metadata.capabilities?.canModifyContent) throw new Error('This Google Drive link does not grant edit access to the signed-in account.');\
-    if (metadata.mimeType !== 'application/vnd.openxmlformats-officedocument.presentationml.presentation') throw new Error('Saving back requires a PowerPoint (.pptx) file. Google Slides files must be saved as a separate copy.');\
-    name = metadata.name || name;\
-    target = 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(id) + '?uploadType=resumable';\
-  } else {\
-    const metadataResponse = await fetch('https://graph.microsoft.com/v1.0/shares/u!' + encoded + '/driveItem', { credentials: 'omit', headers: { Authorization: 'Bearer ' + token } });\
-    if (!metadataResponse.ok) throw new Error('OneDrive could not verify this file or your access (HTTP ' + metadataResponse.status + ').');\
-    const metadata = await metadataResponse.json();\
-    const item = metadata.remoteItem || metadata;\
-    name = item.name || metadata.name || name;\
-    const driveId = item.parentReference?.driveId || metadata.parentReference?.driveId;\
-    const itemId = item.id || metadata.id;\
-    if (!driveId || !itemId) throw new Error('OneDrive did not return a writable file identifier.');\
-    if (!/\\.pptx$/i.test(name) || !(item.file || metadata.file)) throw new Error('Saving back requires a PowerPoint (.pptx) file.');\
-    target = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(itemId) + '/content';\
-  }\
   const bytes = new Uint8Array(sourceBytes);\
   if (!bytes.length) throw new Error('There is no presentation data to save.');\
-  if (bytes.length > 262144000) throw new Error('This file exceeds the provider direct-upload limit of 250 MB.');\
-  let response;\
+  if (bytes.length > 262144000) throw new Error('This file exceeds the provider upload limit of 250 MB.');\
+  const format = outputName.slice(outputName.lastIndexOf('.') + 1).toLowerCase();\
+  const officeTypes = {\
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',\
+    pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',\
+    ppsx: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow',\
+    ppsm: 'application/vnd.ms-powerpoint.slideshow.macroEnabled.12',\
+    potx: 'application/vnd.openxmlformats-officedocument.presentationml.template',\
+    potm: 'application/vnd.ms-powerpoint.template.macroEnabled.12'\
+  };\
+  const contentType = officeTypes[format];\
+  if (!contentType) throw new Error('This PowerPoint format cannot be saved to the cloud.');\
+  const errorMessage = async (response, action) => {\
+    let detail = '';\
+    try {\
+      const body = await response.json();\
+      detail = body.error?.message || body.error_description || '';\
+    } catch (_) {}\
+    return action + ' (HTTP ' + response.status + ')' + (detail ? ': ' + detail : '. Check that the share link grants edit access.');\
+  };\
   if (google) {\
-    const session = await fetch(target, { method: 'PATCH', credentials: 'omit', headers: { Authorization: 'Bearer ' + token, 'X-Upload-Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'X-Upload-Content-Length': String(bytes.length) } });\
-    if (!session.ok) throw new Error('Could not start the Google Drive upload (HTTP ' + session.status + ').');\
+    const metadataResponse = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?supportsAllDrives=true&fields=name,mimeType,parents,webViewLink,capabilities(canEdit,canModifyContent)', {\
+      credentials: 'omit', headers: { Authorization: 'Bearer ' + token }\
+    });\
+    if (!metadataResponse.ok) throw new Error(await errorMessage(metadataResponse, 'Google Drive could not verify this file or your access'));\
+    const metadata = await metadataResponse.json();\
+    if (!metadata.capabilities?.canEdit || !metadata.capabilities?.canModifyContent) throw new Error('This Google Drive link does not grant edit access to the signed-in account.');\
+    const sourceName = metadata.name || outputName;\
+    const sourceLower = sourceName.toLowerCase();\
+    const sourceExtension = sourceLower.includes('.') ? sourceLower.slice(sourceLower.lastIndexOf('.') + 1) : '';\
+    const googleSlides = metadata.mimeType === 'application/vnd.google-apps.presentation';\
+    const legacy = sourceExtension === 'ppt' || sourceExtension === 'pps';\
+    if (!googleSlides && !legacy && sourceExtension !== format) throw new Error('Google Drive returned a different file type than the one opened. The original was left unchanged.');\
+    if (!googleSlides && !legacy && metadata.mimeType !== contentType) throw new Error('The Google Drive file type does not match its PowerPoint extension. The original was left unchanged.');\
+    if (legacy && ((sourceExtension === 'ppt' && format !== 'pptx') || (sourceExtension === 'pps' && format !== 'ppsx'))) throw new Error('Legacy PowerPoint files must be saved as a new .pptx or .ppsx file.');\
+    const createCopy = googleSlides || legacy;\
+    let savedName = outputName;\
+    let fileMetadata;\
+    if (googleSlides) {\
+      const stem = sourceName.includes('.') ? sourceName.slice(0, sourceName.lastIndexOf('.')) : sourceName;\
+      savedName = stem.endsWith(' (ppt4Me edited)') ? stem : stem + ' (ppt4Me edited)';\
+      fileMetadata = { name: savedName, mimeType: 'application/vnd.google-apps.presentation' };\
+    } else if (legacy) {\
+      fileMetadata = { name: outputName, mimeType: contentType };\
+    }\
+    if (metadata.parents?.length && createCopy) fileMetadata.parents = [metadata.parents[0]];\
+    const base = createCopy\
+      ? 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,webViewLink'\
+      : 'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(id) + '?uploadType=resumable&supportsAllDrives=true';\
+    const session = await fetch(base, {\
+      method: createCopy ? 'POST' : 'PATCH',\
+      credentials: 'omit',\
+      headers: {\
+        Authorization: 'Bearer ' + token,\
+        'Content-Type': createCopy ? 'application/json; charset=UTF-8' : 'application/json',\
+        'X-Upload-Content-Type': contentType,\
+        'X-Upload-Content-Length': String(bytes.length)\
+      },\
+      ...(createCopy ? { body: JSON.stringify(fileMetadata) } : {})\
+    });\
+    if (!session.ok) throw new Error(await errorMessage(session, 'Could not start the Google Drive upload'));\
     const uploadUrl = session.headers.get('Location');\
     if (!uploadUrl) throw new Error('Google Drive did not return a resumable upload URL.');\
-    response = await fetch(uploadUrl, { method: 'PUT', credentials: 'omit', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }, body: bytes });\
-  } else {\
-    response = await fetch(target, { method: 'PUT', credentials: 'omit', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/vnd.openxmlformats-officedocument.presentationml.presentation' }, body: bytes });\
+    const response = await fetch(uploadUrl, {\
+      method: 'PUT', credentials: 'omit',\
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': contentType },\
+      body: bytes\
+    });\
+    if (!response.ok) throw new Error(await errorMessage(response, 'Could not save ' + savedName));\
+    let saved = {};\
+    try { saved = await response.json(); } catch (_) {}\
+    const resultName = saved.name || savedName;\
+    const resultUrl = saved.webViewLink || (saved.id ? 'https://drive.google.com/file/d/' + saved.id + '/view' : null);\
+    return { name: resultName, url: resultUrl, createdCopy: createCopy };\
   }\
-  if (!response.ok) {\
-    let detail = '';\
-    try { const body = await response.json(); detail = body.error?.message || ''; } catch (_) {}\
-    throw new Error('Could not save ' + name + ' (HTTP ' + response.status + ')' + (detail ? ': ' + detail : '. Check that the share link grants edit access.'));\
+  const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(input))).split('+').join('-').split('/').join('_').split('=').join('');\
+  const metadataResponse = await fetch('https://graph.microsoft.com/v1.0/shares/u!' + encoded + '/driveItem', {\
+    credentials: 'omit', headers: { Authorization: 'Bearer ' + token }\
+  });\
+  if (!metadataResponse.ok) throw new Error(await errorMessage(metadataResponse, 'OneDrive could not verify this file or your access'));\
+  const metadata = await metadataResponse.json();\
+  const item = metadata.remoteItem || metadata;\
+  const sourceName = item.name || metadata.name || outputName;\
+  const sourceLower = sourceName.toLowerCase();\
+  const sourceExtension = sourceLower.includes('.') ? sourceLower.slice(sourceLower.lastIndexOf('.') + 1) : '';\
+  const legacy = sourceExtension === 'ppt' || sourceExtension === 'pps';\
+  if (!legacy && sourceExtension !== format) throw new Error('OneDrive returned a different file type than the one opened. The original was left unchanged.');\
+  if (legacy && ((sourceExtension === 'ppt' && format !== 'pptx') || (sourceExtension === 'pps' && format !== 'ppsx'))) throw new Error('Legacy PowerPoint files must be saved as a new .pptx or .ppsx file.');\
+  if (!(item.file || metadata.file)) throw new Error('The OneDrive share does not point to a presentation file.');\
+  const driveId = item.parentReference?.driveId || metadata.parentReference?.driveId;\
+  const itemId = item.id || metadata.id;\
+  if (!driveId || !itemId) throw new Error('OneDrive did not return a writable file identifier.');\
+  if (!legacy && item.file?.mimeType && item.file.mimeType !== contentType) throw new Error('The OneDrive file type does not match its PowerPoint extension. The original was left unchanged.');\
+  if (!legacy) {\
+    const target = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(itemId) + '/content';\
+    const response = await fetch(target, {\
+      method: 'PUT', credentials: 'omit',\
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': contentType },\
+      body: bytes\
+    });\
+    if (!response.ok) throw new Error(await errorMessage(response, 'Could not save ' + sourceName));\
+    return { name: outputName, url: null, createdCopy: false };\
   }\
-  return { name };\
+  const parentId = item.parentReference?.id || metadata.parentReference?.id;\
+  if (!parentId) throw new Error('OneDrive did not return the source folder needed to save a new PowerPoint copy.');\
+  const sessionTarget = 'https://graph.microsoft.com/v1.0/drives/' + encodeURIComponent(driveId) + '/items/' + encodeURIComponent(parentId) + ':/' + encodeURIComponent(outputName) + ':/createUploadSession';\
+  const sessionResponse = await fetch(sessionTarget, {\
+    method: 'POST', credentials: 'omit',\
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },\
+    body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'rename', name: outputName } })\
+  });\
+  if (!sessionResponse.ok) throw new Error(await errorMessage(sessionResponse, 'Could not start a new OneDrive file upload'));\
+  const uploadSession = await sessionResponse.json();\
+  const uploadUrl = uploadSession.uploadUrl;\
+  if (!uploadUrl) throw new Error('OneDrive did not return an upload URL.');\
+  const chunkSize = 10485760;\
+  let saved = {};\
+  for (let start = 0; start < bytes.length; start += chunkSize) {\
+    const end = Math.min(start + chunkSize, bytes.length);\
+    const part = bytes.slice(start, end);\
+    const response = await fetch(uploadUrl, {\
+      method: 'PUT', credentials: 'omit',\
+      headers: { 'Content-Range': 'bytes ' + start + '-' + (end - 1) + '/' + bytes.length },\
+      body: part\
+    });\
+    if (!response.ok) throw new Error(await errorMessage(response, 'Could not upload the new OneDrive file'));\
+    if (end === bytes.length) {\
+      try { saved = await response.json(); } catch (_) {}\
+    }\
+  }\
+  return { name: saved.name || outputName, url: saved.webUrl || null, createdCopy: true };\
 }\
 ")]
 extern "C" {
@@ -253,14 +351,20 @@ extern "C" {
     #[wasm_bindgen(catch)]
     fn ppt4me_download_cloud_share(url: &str, google_client_id: &str, microsoft_client_id: &str, authenticate: bool) -> Result<Promise, JsValue>;
     #[wasm_bindgen(catch)]
-    fn ppt4me_save_cloud_share(url: &str, google_client_id: &str, microsoft_client_id: &str, bytes: &Uint8Array) -> Result<Promise, JsValue>;
+    fn ppt4me_save_cloud_share(
+        url: &str,
+        google_client_id: &str,
+        microsoft_client_id: &str,
+        output_name: &str,
+        bytes: &Uint8Array,
+    ) -> Result<Promise, JsValue>;
 }
 
 #[derive(Default)]
 struct State {
     result: Option<Result<(String, Vec<u8>), String>>,
     running: bool,
-    save_result: Option<Result<(), String>>,
+    save_result: Option<Result<deckcraft_ui_egui::cloud_open::CloudSaveReceipt, String>>,
     saving: bool,
 }
 
@@ -312,14 +416,14 @@ pub(crate) fn services(ctx: egui::Context) -> CloudOpenServices {
                 ctx.request_repaint();
             });
         }),
-        save: Box::new(move |url, oauth, bytes| {
+        save: Box::new(move |url, oauth, output_name, bytes| {
             if save_state.borrow().saving {
                 save_state.borrow_mut().save_result = Some(Err("A cloud save is already in progress.".into()));
                 return;
             }
             save_state.borrow_mut().saving = true;
             let raw = Uint8Array::from(bytes.as_slice());
-            let promise = match ppt4me_save_cloud_share(&url, &oauth.google_client_id, &oauth.microsoft_client_id, &raw) {
+            let promise = match ppt4me_save_cloud_share(&url, &oauth.google_client_id, &oauth.microsoft_client_id, &output_name, &raw) {
                 Ok(promise) => promise,
                 Err(error) => {
                     let mut state = save_state.borrow_mut();
@@ -332,7 +436,13 @@ pub(crate) fn services(ctx: egui::Context) -> CloudOpenServices {
             let state = save_state.clone();
             let ctx = save_ctx.clone();
             wasm_bindgen_futures::spawn_local(async move {
-                let result = JsFuture::from(promise).await.map(|_| ()).map_err(js_error);
+                let result = JsFuture::from(promise).await.map_err(js_error).and_then(|value| {
+                    let name =
+                        Reflect::get(&value, &JsValue::from_str("name")).map_err(js_error)?.as_string().unwrap_or_else(|| "Presentation".into());
+                    let url = Reflect::get(&value, &JsValue::from_str("url")).ok().and_then(|v| v.as_string());
+                    let created_copy = Reflect::get(&value, &JsValue::from_str("createdCopy")).ok().and_then(|v| v.as_bool()).unwrap_or(false);
+                    Ok(deckcraft_ui_egui::cloud_open::CloudSaveReceipt { name, url, created_copy })
+                });
                 let mut state = state.borrow_mut();
                 state.saving = false;
                 state.save_result = Some(result);

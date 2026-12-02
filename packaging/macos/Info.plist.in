@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>ppt4Me (Based on DeckCraft)</string>
+  <string>ppt4Me</string>
   <key>CFBundleName</key>
-  <string>ppt4Me (Based on DeckCraft)</string>
+  <string>ppt4Me</string>
   <key>CFBundleExecutable</key>
   <string>DeckCraft</string>
   <key>CFBundleIdentifier</key>
@@ -54,7 +54,7 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>ppt4Me (Based on DeckCraft) Presentation</string>
+      <string>ppt4Me Presentation</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
@@ -142,7 +142,7 @@
       <key>UTTypeIdentifier</key>
       <string>ai.storyteller.deckcraft.presentation</string>
       <key>UTTypeDescription</key>
-      <string>ppt4Me (Based on DeckCraft) Presentation</string>
+      <string>ppt4Me Presentation</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>

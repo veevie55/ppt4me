@@ -232,5 +232,5 @@ jobs:
             gh release delete "$TAG" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY"
           fi
           gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
-            --title "ppt4Me (Based on DeckCraft) $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+            --title "ppt4Me $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
           printf '\nPublished [%s](%s/%s/releases/tag/%s)\n' "$TAG" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$TAG" >> "$GITHUB_STEP_SUMMARY"

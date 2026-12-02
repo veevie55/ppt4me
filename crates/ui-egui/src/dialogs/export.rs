@@ -39,6 +39,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &Context, _params: &Value) -> HostedPara
                     ("pngAll", "PNG images (all slides)"),
                     ("jpeg", "JPEG image (current slide)"),
                     ("jpegAll", "JPEG images (all slides)"),
+                    ("jpegLong", "JPEG image (.jpeg, current slide)"),
+                    ("jpegLongAll", "JPEG images (.jpeg, all slides)"),
                     ("pptx", "PowerPoint Presentation (.pptx)"),
                     ("outline", "Outline (.txt)"),
                     ("gif", "Animated GIF (.gif)"),
@@ -69,10 +71,15 @@ pub(crate) fn open(app: &SlideApp, ctx: &Context, _params: &Value) -> HostedPara
         Param::new("pngTransparent", craft::ui::runtime::env::Word::plain("Transparent background"), ParamKind::bool(false))
             .visible_when_in("fmt", ["png", "pngAll"])
             .tooltip(craft::ui::runtime::env::Word::plain("Leave the slide background out: only what is on the slide is drawn")),
-        Param::new("gifSize", craft::ui::runtime::env::Word::plain("Size:"), ParamKind::choice(sizes, Some("medium".into()))).visible_when("fmt", "gif"),
-        Param::new("gifWidth", craft::ui::runtime::env::Word::plain("Width (pixels):"), ParamKind::int(Some(i64::from(MIN_WIDTH)), Some(i64::from(MAX_WIDTH)), i64::from(DEFAULT_WIDTH)))
-            .visible_when("fmt", "gif")
-            .visible_when("gifSize", "custom"),
+        Param::new("gifSize", craft::ui::runtime::env::Word::plain("Size:"), ParamKind::choice(sizes, Some("medium".into())))
+            .visible_when("fmt", "gif"),
+        Param::new(
+            "gifWidth",
+            craft::ui::runtime::env::Word::plain("Width (pixels):"),
+            ParamKind::int(Some(i64::from(MIN_WIDTH)), Some(i64::from(MAX_WIDTH)), i64::from(DEFAULT_WIDTH)),
+        )
+        .visible_when("fmt", "gif")
+        .visible_when("gifSize", "custom"),
         Param::number("gifSeconds", "Seconds per slide:", DEFAULT_SECONDS, 0.1, 1)
             .bounds(Some(MIN_SECONDS), Some(MAX_SECONDS))
             .visible_when("fmt", "gif"),

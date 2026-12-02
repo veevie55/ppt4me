@@ -1,18 +1,15 @@
-//! The compiled channel, shared by the About dialog and the window name. The build script sets
-//! `cfg(deckcraft_nightly_v1)` and `DECKCRAFT_BUILT_VERSION` from `DECKCRAFT_BUILD_CHANNEL`, the
-//! same switch the app crate's build script reads, so both crates agree in one build.
+//! Stable application names and the version embedded by the build script.
 
-/// The display name: the same string the Launcher and the macOS bundle use.
+/// The main display name used by windows, launchers, and general UI messages.
 pub const fn app_name() -> &'static str {
-    if is_nightly() { "ppt4Me (Based on DeckCraft) Nightly" } else { "ppt4Me (Based on DeckCraft)" }
+    "ppt4Me"
 }
 
-pub const fn is_nightly() -> bool {
-    cfg!(deckcraft_nightly_v1)
+/// The product name displayed in the About dialog and product information page.
+pub const fn about_name() -> &'static str {
+    "ppt4Me (Based on DeckCraft)"
 }
 
-/// The version the binary was built as: the workspace version for stable, the prepared Nightly
-/// feed identity for Nightly (never the bare Cargo version).
 pub const fn version() -> &'static str {
     env!("DECKCRAFT_BUILT_VERSION")
 }
@@ -20,20 +17,9 @@ pub const fn version() -> &'static str {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn nightly_and_stable_names_match_the_build_channel() {
-        assert_eq!(super::is_nightly(), cfg!(deckcraft_nightly_v1));
-        assert_eq!(
-            super::app_name(),
-            if cfg!(deckcraft_nightly_v1) { "ppt4Me (Based on DeckCraft) Nightly" } else { "ppt4Me (Based on DeckCraft)" }
-        );
+    fn product_names_and_build_version_are_stable() {
+        assert_eq!(super::app_name(), "ppt4Me");
+        assert_eq!(super::about_name(), "ppt4Me (Based on DeckCraft)");
         assert!(super::version().starts_with(env!("CARGO_PKG_VERSION").split('-').next().unwrap_or_default()));
-    }
-
-    #[test]
-    fn a_nightly_build_never_reports_the_bare_workspace_version() {
-        if cfg!(deckcraft_nightly_v1) {
-            assert_ne!(super::version(), env!("CARGO_PKG_VERSION"));
-            assert!(super::version().contains("-nightly."));
-        }
     }
 }

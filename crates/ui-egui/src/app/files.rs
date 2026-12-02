@@ -83,9 +83,9 @@ fn open_request(purpose: &str) -> PickRequest {
         "video" => request.filter("Video", &["mp4", "m4v", "mov", "webm", "mkv", "wmv"]),
         "theme" => request.filter("Themes and presentations", &["thmx", "pptx", "potx", "ppsx"]).filter("Office Theme", &["thmx"]),
         _ => request
-            .filter("Presentations", &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pot", "pps"])
+            .filter("Presentations", &["deckcraft", "pptx", "pptm", "potx", "potm", "ppsx", "ppsm", "ppt", "pot", "pps"])
             .filter(crate::flavor::app_name(), &["deckcraft"])
-            .filter("PowerPoint", &["pptx", "potx", "ppsx"])
+            .filter("PowerPoint", &["pptx", "pptm", "potx", "potm", "ppsx", "ppsm"])
             .filter("PowerPoint 97-2003", &["ppt", "pot", "pps"])
             .filter("Outline", &["txt", "md", "rtf"]),
     }
@@ -104,8 +104,11 @@ fn is_presentation_name(lower: &str) -> bool {
     lower.ends_with(".deckcraft")
         || lower.ends_with(".slidecraft")
         || lower.ends_with(".pptx")
+        || lower.ends_with(".pptm")
         || lower.ends_with(".potx")
+        || lower.ends_with(".potm")
         || lower.ends_with(".ppsx")
+        || lower.ends_with(".ppsm")
         || lower.ends_with(".ppt")
         || lower.ends_with(".pot")
         || lower.ends_with(".pps")
@@ -212,7 +215,7 @@ impl SlideApp {
         format!("{name}.{ext}")
     }
 
-    /// Exports the active presentation as `fmt` (`pdf`, `png`, `pngAll`, `jpeg`, `jpegAll`, `pptx`,
+    /// Exports the active presentation as `fmt` (`pdf`, `png`, `pngAll`, `jpeg`, `jpegAll`, `jpegLong`, `jpegLongAll`, `pptx`,
     /// `deckcraft`, `outline`) through the installed file service. `extra` supplies export options.
     /// The presentation keeps its own file; a pending ticket returns false until it settles.
     pub fn export_as(&mut self, fmt: &str, extra: Value) -> bool {
@@ -229,6 +232,8 @@ impl SlideApp {
             "pngAll" => ("png", "png", true),
             "jpeg" | "jpg" => ("jpg", "jpeg", false),
             "jpegAll" => ("jpg", "jpeg", true),
+            "jpegLong" => ("jpeg", "jpeg", false),
+            "jpegLongAll" => ("jpeg", "jpeg", true),
             "pptx" => ("pptx", "pptx", false),
             "outline" | "txt" => ("txt", "outline", false),
             "rtf" => ("rtf", "rtf", false),
@@ -834,7 +839,7 @@ impl SlideApp {
         };
         let snapshot = d.doc.clone();
         if let Some(remote) = self.cloud_files.get(&uid).cloned() {
-            let bytes = match save_bytes(&snapshot, "pptx") {
+            let bytes = match deckcraft_engine::cmd::file::save_bytes_with_vba(&snapshot, &remote.format, remote.vba_project.as_deref()) {
                 Ok(bytes) => bytes,
                 Err(e) => {
                     let outcome = self.file_failure(e.to_string());
@@ -887,11 +892,22 @@ impl SlideApp {
     }
 
     /// Records a successful remote write or settles its error with the close flow.
-    pub(crate) fn cloud_save_finished(&mut self, pending: crate::cloud_open::CloudSavePending, result: Result<(), String>) {
+    pub(crate) fn cloud_save_finished(
+        &mut self,
+        pending: crate::cloud_open::CloudSavePending,
+        result: Result<crate::cloud_open::CloudSaveReceipt, String>,
+    ) {
         let outcome = match result {
-            Ok(()) => match mark_saved_snapshot(&mut self.session, pending.uid, pending.snapshot, None) {
+            Ok(receipt) => match mark_saved_snapshot(&mut self.session, pending.uid, pending.snapshot, None) {
                 Ok(()) => {
-                    self.set_status(format!("Saved {} to the cloud", pending.name));
+                    if let Some(url) = receipt.url {
+                        self.cloud_files.insert(
+                            pending.uid,
+                            crate::cloud_open::CloudFileReference { url, name: receipt.name.clone(), format: pending.format, vba_project: None },
+                        );
+                    }
+                    let action = if receipt.created_copy { "Saved a new cloud copy" } else { "Saved to the cloud" };
+                    self.set_status(format!("{action}: {}", receipt.name));
                     SaveOutcome::Saved
                 }
                 Err(error) => self.file_failure(format!("Couldn't record the cloud save: {error}")),
