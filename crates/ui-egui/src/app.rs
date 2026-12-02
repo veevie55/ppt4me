@@ -142,6 +142,12 @@ impl SlideApp {
         let (store, report) = craft::settings::SettingsStore::open_with(options);
         // Settings values are loaded together so the cloud OAuth IDs follow the same persistence policy.
         let saved = store.get().clone().sanitized();
+        #[cfg(target_arch = "wasm32")]
+        let cloud_oauth = saved
+            .cloud_oauth
+            .with_build_defaults(option_env!("DECKCRAFT_GOOGLE_OAUTH_CLIENT_ID"), option_env!("DECKCRAFT_MICROSOFT_OAUTH_CLIENT_ID"));
+        #[cfg(not(target_arch = "wasm32"))]
+        let cloud_oauth = saved.cloud_oauth;
         let host = crate::i18n::host_for_preference(&host, &saved.ui.language);
         install.jobs = Some(host.jobs_shared().clone());
         let fonts = ui_fonts().ui_language(host.language_code());
@@ -198,7 +204,7 @@ impl SlideApp {
             table_pen: json!({"width": 1.0}),
             session,
             services: Services::default(),
-            cloud_oauth: saved.cloud_oauth,
+            cloud_oauth,
             cloud_link_dialog: false,
             cloud_link_input: String::new(),
             cloud_open_pending: false,
@@ -463,7 +469,11 @@ impl SlideApp {
         let editor = has_document_title_bar && self.backstage.is_none();
         AppShell::new(WindowKey::main())
             .title_bar_if(has_document_title_bar, |_| None, |ui, cx, app| ribbon::title_bar(app, ui, cx))
-            .top(Slot::new("ribbon").label(craft::ui::runtime::env::Word::plain("Ribbon")).visible(editor).size(SlotSize::Content), |_| None, |ui, _, app| ribbon::show(app, ui))
+            .top(
+                Slot::new("ribbon").label(craft::ui::runtime::env::Word::plain("Ribbon")).visible(editor).size(SlotSize::Content),
+                |_| None,
+                |ui, _, app| ribbon::show(app, ui),
+            )
             .status(editor, |_| None, |ui, _, app| status::status_bar(app, ui))
             .page(
                 show_page || self.backstage.is_some() || web_start,

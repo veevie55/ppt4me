@@ -388,19 +388,9 @@ fn upload_with_token(
             let parents =
                 metadata.get("parents").and_then(serde_json::Value::as_array).and_then(|parents| parents.first()).and_then(serde_json::Value::as_str);
 
-            if google_slides || is_legacy {
-                let created_name = if google_slides {
-                    let stem = source_ext.rsplit_once('.').map(|(stem, _)| stem).unwrap_or(source_ext);
-                    format!("{stem} (ppt4Me edited)")
-                } else {
-                    output_name.to_owned()
-                };
-                let create_mime = if google_slides {
-                    "application/vnd.google-apps.presentation"
-                } else {
-                    office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to Google Drive.".to_owned())?
-                };
-                let mut file = serde_json::json!({"name": created_name, "mimeType": create_mime});
+            if is_legacy {
+                let create_mime = office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to Google Drive.".to_owned())?;
+                let mut file = serde_json::json!({"name": output_name, "mimeType": create_mime});
                 if let Some(parent) = parents {
                     file["parents"] = serde_json::json!([parent]);
                 }
@@ -409,19 +399,29 @@ fn upload_with_token(
             }
 
             let expected_mime = office_mime(format).ok_or_else(|| "That PowerPoint format cannot be saved to Google Drive.".to_owned())?;
-            if mime_type != expected_mime {
+            if google_slides && format != "pptx" {
+                return Err("Google Slides must be saved from a .pptx export.".into());
+            }
+            if !google_slides && mime_type != expected_mime {
                 return Err(format!(
                     "The Google Drive file is {mime_type}, but its .{format} extension needs {expected_mime}. The original was left unchanged."
                 ));
             }
             let upload_url = format!("https://www.googleapis.com/upload/drive/v3/files/{id}?uploadType=resumable&supportsAllDrives=true");
-            let session = agent
+            let mut session_request = agent
                 .patch(&upload_url)
                 .header("Authorization", &authorization)
                 .header("X-Upload-Content-Type", expected_mime)
-                .header("X-Upload-Content-Length", &bytes.len().to_string())
-                .send_empty()
-                .map_err(|error| format!("Could not start the Google Drive upload: {error}"))?;
+                .header("X-Upload-Content-Length", &bytes.len().to_string());
+            let session = if google_slides {
+                let metadata = serde_json::json!({"mimeType": "application/vnd.google-apps.presentation"});
+                let body = serde_json::to_vec(&metadata).map_err(|error| format!("Could not encode Google Slides upload metadata: {error}"))?;
+                session_request = session_request.header("Content-Type", "application/json; charset=UTF-8");
+                session_request.send(&body[..])
+            } else {
+                session_request.send_empty()
+            }
+            .map_err(|error| format!("Could not start the Google Drive upload: {error}"))?;
             let session_url = session
                 .headers()
                 .get("location")
@@ -437,7 +437,8 @@ fn upload_with_token(
                 .header("Content-Type", expected_mime)
                 .send(bytes)
                 .map_err(|error| format!("Could not write the shared file. Check that its link grants edit access: {error}"))?;
-            Ok(CloudSaveReceipt { name: output_name.to_owned(), url: None, created_copy: false })
+            let saved_name = if google_slides { source_ext } else { output_name };
+            Ok(CloudSaveReceipt { name: saved_name.to_owned(), url: None, created_copy: false })
         }
         Provider::Microsoft => {
             use base64::Engine as _;

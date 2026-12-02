@@ -41,6 +41,24 @@ pub struct CloudOAuthSettings {
     pub microsoft_client_id: String,
 }
 
+impl CloudOAuthSettings {
+    /// Fill missing IDs from a host build, preserving any IDs the user saved in Preferences.
+    pub(crate) fn with_build_defaults(mut self, google: Option<&str>, microsoft: Option<&str>) -> Self {
+        self.google_client_id = client_id_or_default(self.google_client_id, google);
+        self.microsoft_client_id = client_id_or_default(self.microsoft_client_id, microsoft);
+        self
+    }
+}
+
+fn clean_client_id(value: String) -> String {
+    if value.len() <= 512 && !value.chars().any(char::is_control) { value.trim().to_owned() } else { String::new() }
+}
+
+fn client_id_or_default(saved: String, default: Option<&str>) -> String {
+    let saved = clean_client_id(saved);
+    if saved.is_empty() { clean_client_id(default.unwrap_or_default().to_owned()) } else { saved }
+}
+
 impl Settings for DeckSettings {
     const APP_ID: &'static str = "deckcraft";
     const SCHEMA_VERSION: u32 = 1;
@@ -49,9 +67,6 @@ impl Settings for DeckSettings {
 impl DeckSettings {
     /// Returns settings with values brought into range.
     pub(crate) fn sanitized(self) -> DeckSettings {
-        let clean_client_id = |value: String| {
-            if value.len() <= 512 && !value.chars().any(char::is_control) { value.trim().to_owned() } else { String::new() }
-        };
         Self {
             ui: self.ui.sanitized(),
             prefs: self.prefs.sanitized(),
@@ -77,7 +92,8 @@ fn parse_legacy(files: &[LegacyInput<'_>]) -> Result<(DeckSettings, Vec<SectionE
     }
     let mut errors = Vec::new();
     // Fixed slots keep a missing UI file from interpreting preferences as interface state.
-    let settings = DeckSettings { ui: parse_section(ui, "ui", &mut errors), prefs: parse_section(prefs, "prefs", &mut errors), cloud_oauth: Default::default() };
+    let settings =
+        DeckSettings { ui: parse_section(ui, "ui", &mut errors), prefs: parse_section(prefs, "prefs", &mut errors), cloud_oauth: Default::default() };
     Ok((settings, errors))
 }
 
@@ -117,6 +133,21 @@ mod tests {
 
     fn options(dir: &Path) -> OpenOptions<DeckSettings> {
         OpenOptions::new(Location::Dir(dir.to_path_buf())).legacy(legacy(dir))
+    }
+
+    #[test]
+    fn build_oauth_ids_fill_empty_defaults_and_preserve_saved_values() {
+        let configured = CloudOAuthSettings { google_client_id: String::new(), microsoft_client_id: " saved-microsoft-id ".into() }
+            .with_build_defaults(Some(" google-pages-id "), Some("pages-microsoft-id"));
+        assert_eq!(configured.google_client_id, "google-pages-id");
+        assert_eq!(configured.microsoft_client_id, "saved-microsoft-id");
+    }
+
+    #[test]
+    fn build_oauth_ids_apply_the_same_sanitizing_limits_as_saved_ids() {
+        let configured = CloudOAuthSettings::default().with_build_defaults(Some(&"g".repeat(513)), Some("bad\nvalue"));
+        assert!(configured.google_client_id.is_empty());
+        assert!(configured.microsoft_client_id.is_empty());
     }
 
     #[test]

@@ -247,15 +247,13 @@ export async function ppt4me_save_cloud_share(input, googleClientId, microsoftCl
     if (!googleSlides && !legacy && sourceExtension !== format) throw new Error('Google Drive returned a different file type than the one opened. The original was left unchanged.');\
     if (!googleSlides && !legacy && metadata.mimeType !== contentType) throw new Error('The Google Drive file type does not match its PowerPoint extension. The original was left unchanged.');\
     if (legacy && ((sourceExtension === 'ppt' && format !== 'pptx') || (sourceExtension === 'pps' && format !== 'ppsx'))) throw new Error('Legacy PowerPoint files must be saved as a new .pptx or .ppsx file.');\
-    const createCopy = googleSlides || legacy;\
-    let savedName = outputName;\
+    const createCopy = legacy;\
+    let savedName = googleSlides && !legacy ? sourceName : outputName;\
     let fileMetadata;\
-    if (googleSlides) {\
-      const stem = sourceName.includes('.') ? sourceName.slice(0, sourceName.lastIndexOf('.')) : sourceName;\
-      savedName = stem.endsWith(' (ppt4Me edited)') ? stem : stem + ' (ppt4Me edited)';\
-      fileMetadata = { name: savedName, mimeType: 'application/vnd.google-apps.presentation' };\
-    } else if (legacy) {\
+    if (legacy) {\
       fileMetadata = { name: outputName, mimeType: contentType };\
+    } else if (googleSlides) {\
+      fileMetadata = { mimeType: 'application/vnd.google-apps.presentation' };\
     }\
     if (metadata.parents?.length && createCopy) fileMetadata.parents = [metadata.parents[0]];\
     const base = createCopy\
@@ -266,11 +264,11 @@ export async function ppt4me_save_cloud_share(input, googleClientId, microsoftCl
       credentials: 'omit',\
       headers: {\
         Authorization: 'Bearer ' + token,\
-        'Content-Type': createCopy ? 'application/json; charset=UTF-8' : 'application/json',\
+        'Content-Type': createCopy || googleSlides ? 'application/json; charset=UTF-8' : 'application/json',\
         'X-Upload-Content-Type': contentType,\
         'X-Upload-Content-Length': String(bytes.length)\
       },\
-      ...(createCopy ? { body: JSON.stringify(fileMetadata) } : {})\
+      ...(createCopy || googleSlides ? { body: JSON.stringify(fileMetadata) } : {})\
     });\
     if (!session.ok) throw new Error(await errorMessage(session, 'Could not start the Google Drive upload'));\
     const uploadUrl = session.headers.get('Location');\

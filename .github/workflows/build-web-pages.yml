@@ -139,6 +139,8 @@ jobs:
       - name: Build the selected Web App
         env:
           CARGO_NET_OFFLINE: 'false'
+          DECKCRAFT_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.PPT4ME_GOOGLE_OAUTH_CLIENT_ID }}
+          DECKCRAFT_MICROSOFT_OAUTH_CLIENT_ID: ${{ vars.PPT4ME_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
           (cd apps/deckcraft-web && trunk build --release --locked)
           printf '%s\n' "${{ steps.source.outputs.sha }}" > dist/web/SOURCE_COMMIT.txt

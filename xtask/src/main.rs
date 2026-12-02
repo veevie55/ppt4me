@@ -9,6 +9,7 @@ mod ico;
 mod layers;
 mod parity;
 mod pdf_deps;
+mod readiness;
 mod stats;
 mod version;
 
@@ -30,6 +31,8 @@ commands:
   bench [--save] [DECK...]
                   time open, render, save and export of the sample (and DECKs) in release, and
                   compare with docs/benchmarks/baseline.json (--save writes it)
+  readiness [--corpus] [--download] [--dry-run] [--diagnostics]
+                  measure the documented feature, UI, file-format and platform checks
   parity          recompute the PowerPoint feature-parity summary in docs/parity-checklist.md
   ico <out.ico> <in.png>...
                   pack square PNGs (<= 256 px) into a Windows .ico (see packaging/icons.sh)
@@ -42,6 +45,7 @@ fn main() -> ExitCode {
         Some("assets") => assets::run(&root()),
         Some("layers") => cmd_layers(),
         Some("pdf-deps") => pdf_deps::run(&root()),
+        Some("readiness") => readiness::run(&root(), &rest),
         Some("wasm") => cmd_wasm(),
         Some("test") => cmd_test().and_then(|()| cmd_doctest()),
         Some("ci") => cmd_ci(),
