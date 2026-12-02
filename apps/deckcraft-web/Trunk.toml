@@ -1,4 +1,4 @@
-# Build with: trunk build --release   (from apps/deckcraft-web)
+# Build with: bash tools/build_web_app.sh   (from the repository root; prepares the font database)
 [build]
 target = "index.html"
 dist = "../../dist/web"

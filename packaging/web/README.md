@@ -34,6 +34,11 @@ Web pages cannot inspect, install or delete fonts in the computer's operating-sy
 The browser build therefore checks the fonts it can load into its own renderer, which can differ
 from fonts installed on the computer.
 
+Before compiling, `bash tools/build_web_app.sh` downloads and verifies the pinned open font database
+into `assets/fonts/system-db/`. The GitHub Pages workflow runs the same script. The WASM build
+embeds Inter and BIZ UDPGothic from this database; the other database entries are not packed into
+the initial WebAssembly download. See [the database notes](../../assets/fonts/SYSTEM-DATABASE.md).
+
 ## Required server settings
 
 - **MIME type:** serve `.wasm` as `application/wasm`. Browsers refuse to stream-compile it under

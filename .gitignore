@@ -7,6 +7,7 @@ plan/
 .DS_Store
 /target-*/
 /craft-fonts/
+/assets/fonts/system-db/
 
 # simple-workflow plugin artifacts (local-only; delete entries to share via git)
 .simple-workflow/

@@ -110,7 +110,7 @@ cargo run --locked -p deckcraft -- --sample
 
 บน Linux การ build รุ่นเดสก์ท็อปต้องมีเฮดเดอร์ ALSA สำหรับเสียงในโหมดนำเสนอ ใช้ `libasound2-dev` บน Debian/Ubuntu, `alsa-lib-devel` บน Fedora หรือ `alsa-lib` บน Arch หากขาดเฮดเดอร์ การ build จะหยุดที่ `alsa-sys`
 
-หากวาง repo ฟอนต์ `craft-fonts` ไว้ที่ `../craft-fonts` โปรแกรมจะนำฟอนต์จาก repo นั้นมาใช้ระหว่าง build โดยอัตโนมัติ การ build ทั่วไปใช้ฟอนต์ของระบบได้ [craft-fonts](https://github.com/storytold/craft-fonts)
+การ build เว็บให้ใช้ `bash tools/build_web_app.sh` ซึ่งจะดึงและตรวจสอบฐานข้อมูลฟอนต์โอเพนซอร์สที่ตรึง revision ไว้ใน `assets/fonts/system-db/` ก่อนคอมไพล์ วิธีนี้ใช้ทั้งกับ build ในเครื่องและ GitHub Pages [รายละเอียดฐานข้อมูลฟอนต์](assets/fonts/SYSTEM-DATABASE.md) [craft-fonts](https://github.com/storytold/craft-fonts)
 
 การส่งออก PDF ใช้ตัวเขียนร่วม `craft-pdf` โดยปิดฟีเจอร์นำเข้า [ข้อกำหนดและวิธีทดสอบ PDF](crates/pdf/README.md)
 

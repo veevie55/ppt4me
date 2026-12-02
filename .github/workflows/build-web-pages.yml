@@ -131,13 +131,13 @@ jobs:
           tar -xzf "$RUNNER_TEMP/trunk.tar.gz" -C "$RUNNER_TEMP/ppt4me-tools" trunk
           printf '%s\n' "$RUNNER_TEMP/ppt4me-tools" >> "$GITHUB_PATH"
 
-      - name: Build the selected Web App
+      - name: Download the pinned font database and build the Web App
         env:
           CARGO_NET_OFFLINE: 'false'
           DECKCRAFT_GOOGLE_OAUTH_CLIENT_ID: ${{ vars.PPT4ME_GOOGLE_OAUTH_CLIENT_ID }}
           DECKCRAFT_MICROSOFT_OAUTH_CLIENT_ID: ${{ vars.PPT4ME_MICROSOFT_OAUTH_CLIENT_ID }}
         run: |
-          (cd apps/deckcraft-web && trunk build --release --locked)
+          bash tools/build_web_app.sh
           printf '%s\n' "${{ steps.source.outputs.sha }}" > dist/web/SOURCE_COMMIT.txt
           touch dist/web/.nojekyll
           bash packaging/web/package.sh --skip-build

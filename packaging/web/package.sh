@@ -12,8 +12,7 @@ set -euo pipefail
 HERE="$ROOT/packaging/web"
 
 if [[ "${1:-}" != "--skip-build" ]]; then
-  command -v trunk >/dev/null || { echo "error: trunk not found (cargo install trunk --locked)" >&2; exit 1; }
-  (cd "$ROOT/apps/deckcraft-web" && trunk build --release)
+  bash "$ROOT/tools/build_web_app.sh"
 fi
 
 SITE="$ROOT/dist/web"
