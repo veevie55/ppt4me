@@ -4,7 +4,8 @@
 #   assets/app-icon/deckcraft.ico    Windows (16–256 px, from hicolor/*)
 #   assets/app-icon/deckcraft.icns   macOS (16–1024 px, from deckcraft-1024.png; needs sips + iconutil)
 #
-# The PNGs themselves are rendered by DeckCraft from assets/app-icon/icon-source.deckcraft.
+# The canonical scalable SVG, PNGs, editable .deckcraft source and Nightly outputs
+# are kept in sync by packaging/regenerate-artwork.py.
 # The outputs are committed, so builds and packaging never need these tools; package scripts
 # call this only when an output is missing.
 #
