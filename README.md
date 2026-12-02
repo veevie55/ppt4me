@@ -127,8 +127,6 @@ emerge --ask app-office/deckcraft-bin
 | ระบบ | โฟลเดอร์ log |
 |---|---|
 | Linux | `~/.config/deckcraft/logs/` หรือ `$XDG_CONFIG_HOME/deckcraft/logs/` |
-| macOS | `~/Library/Application Support/DeckCraft/logs/` |
-| Windows | `%APPDATA%\DeckCraft\logs\` |
 
 แนบไฟล์นี้เมื่อแจ้งปัญหาเกี่ยวกับแอปปิดกะทันหัน การกู้คืนงานล้มเหลว ส่วนที่ข้ามระหว่างนำเข้า หรือเสียงไม่ออก เมื่อเปิดแอปอีกครั้ง โปรแกรมจะหมุน log เก่าไปเป็น `deckcraft.1.log` และ `deckcraft.2.log` ไฟล์หนึ่งจำกัดขนาด 16 MiB คำสั่ง `--version` เปิดดูเวอร์ชันโดยไม่สร้างไฟล์ log
 
@@ -156,46 +154,9 @@ deckcraft-cli mcp --automation-read-root DIR --automation-write-root DIR
 
 DeckCraft ต้นทางยังอยู่ในระยะ **อัลฟา** เอกสารต้นทางประเมินความครอบคลุมไว้ที่ **84%** ของฟีเจอร์ที่ติดตาม และ **92%** สำหรับฟีเจอร์หลักที่วัดผลแล้ว ความพร้อมสำหรับงานจริงโดยรวมอยู่ที่ประมาณ **55%**
 
-### รุ่น Nightly
-
-DeckCraft ต้นทางออกแบบช่องทาง **DeckCraft Nightly** สำหรับ ArtCraft Launcher แยก ID โปรแกรม ชื่อแพ็กเกจ โฟลเดอร์ข้อมูล รายการบนแถบงาน และคลาสหน้าต่างจากรุ่นปกติ การตั้งค่า ไฟล์กู้คืน log พจนานุกรม และสถานะหน้าต่างจึงใช้ข้อมูลคนละชุด Launcher เรียกแอปด้วย `--launch-profile nightly-v1 --profile-root <dir> -- <files>` และเป็นผู้จัดการการอัปเดต
-
-บน Linux ไฟล์ `.tar.gz` ใช้ `packaging/linux/nightly-launch.sh` ที่สร้างจากเทมเพลต `scripts/nightly-launcher.sh.in` ของ `craft-common-actions` ตัวเรียก `deckcraft` จะเปิด `deckcraft-bin` ในโปรไฟล์ Nightly ส่วน AppImage, DEB, RPM, Flatpak และ Arch ใช้ตัวเรียกของแพ็กเกจกับโฟลเดอร์โปรไฟล์แยกต่างหาก
-
-สคริปต์แพ็กเกจอยู่ใน `packaging/nightly-common.sh` และ `packaging/{linux,macos,windows}/nightly*` ค่า `DECKCRAFT_BUILD_CHANNEL=nightly-v1` เลือกไอคอนประจำช่องทาง Nightly โค้ดของช่องทางนี้เป็นส่วนหนึ่งของต้นทาง และรุ่นเผยแพร่ของ ppt4Me ใช้ workflow แยก [รายละเอียดไอคอน Nightly](assets/app-icon/nightly-provenance.json)
-
-<a name="downloads"></a>
-
 ## ดาวน์โหลด
 
 เลือกไฟล์จาก release ที่ต้องการ เพราะแต่ละรุ่นสร้างแพ็กเกจตามเป้าหมายที่เลือกใน workflow ตารางต่อไปนี้แสดงรูปแบบชื่อไฟล์ที่โปรเจกต์ใช้ โดย `<ver>` คือเลขรุ่น ตรวจสอบ SHA‑256 ของไฟล์ที่ดาวน์โหลดด้วย `SHA256SUMS.txt` ใน release [รุ่นล่าสุด](https://github.com/veevie55/ppt4me/releases/latest) · [ทุกรุ่น](https://github.com/veevie55/ppt4me/releases)
-
-### Windows
-
-| สถาปัตยกรรม | ตัวติดตั้ง | รุ่นพกพา |
-|---|---|---|
-| x64 (Intel/AMD 64 บิต) | `ppt4me-<ver>-windows-x64.msi` | `ppt4me-<ver>-windows-x64-portable.zip` |
-| ARM64 (เช่น Snapdragon) | `ppt4me-<ver>-windows-arm64.msi` | `ppt4me-<ver>-windows-arm64-portable.zip` |
-| x86 (32 บิต) | `ppt4me-<ver>-windows-x86.msi` | `ppt4me-<ver>-windows-x86-portable.zip` |
-
-การลงลายเซ็นขึ้นกับกระบวนการสร้างแพ็กเกจของ release นั้น หากแอปเปิดแล้วปิดทันทีบน Windows ให้ลองเปลี่ยน backend จาก DirectX 12 เป็น Vulkan ใน PowerShell
-
-```powershell
-$env:WGPU_BACKEND = "vulkan"
-& .\deckcraft.exe
-Remove-Item Env:WGPU_BACKEND
-```
-
-ไดรเวอร์ OpenGL บางตัว เช่น `atio6axx.dll` ของ AMD อาจปิดแอปก่อนแสดงหน้าต่างเมื่อกำหนด `WGPU_BACKEND=gl` สำหรับ DirectX 12 โปรแกรมใช้ FXC ที่มีใน Windows อยู่แล้ว หากต้องการทดสอบ DXC ให้ตั้ง `WGPU_DX12_COMPILER` เป็น `dxc` หรือ `auto`
-
-### macOS
-
-| รายการ | ชื่อไฟล์ |
-|---|---|
-| แอป Universal สำหรับ Apple silicon และ Intel | `ppt4me-<ver>-macos-universal.dmg` |
-| CLI แบบ Universal | `ppt4me-cli-<ver>-macos-universal.zip` |
-
-ต้นทางรองรับการลงลายเซ็นและ notarization สำหรับแพ็กเกจ macOS
 
 ### Linux
 
@@ -226,14 +187,9 @@ apk add libx11 libxcursor libxrandr libxi libxkbcommon xkeyboard-config \
 - Void Linux แบบ musl ใช้ตัวโหลด `/lib/ld-musl-x86_64.so.1` และแพ็กเกจเทียบเท่า เช่น `libX11 libXcursor libXrandr libXi libxkbcommon xkeyboard-config wayland alsa-lib vulkan-loader mesa xdg-desktop-portal`
 - การ build บน Alpine ต้องมี `build-base pkgconf alsa-lib-dev` เพิ่มเติม โปรแกรมอ่านฟอนต์จาก `/usr/share/fonts` และมีฟอนต์สำหรับงานนำเสนอที่ฝังมาในแอป
 
-### FreeBSD และเว็บ
+### เว็บ
 
-| เป้าหมาย | รูปแบบไฟล์ |
-|---|---|
-| FreeBSD x86_64 | `ppt4me-<ver>-freebsd-x86_64.tar.gz` |
-| เว็บ WebAssembly | `ppt4me-web-<ver>.zip` สำหรับนำไปโฮสต์บนเซิร์ฟเวอร์ไฟล์สแตติก |
-
-เปิดเว็บแอปได้จาก GitHub Pages [ppt4Me บนเว็บ](https://veevie55.github.io/ppt4me/) · [คู่มือโฮสต์เว็บ](packaging/web/README.md)
+เปิดเว็บแอปได้จาก GitHub Pages [ppt4Me บนเว็บ](https://veevie55.github.io/ppt4me/).
 
 <a name="the-crafting-apps"></a>
 
