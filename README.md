@@ -105,13 +105,12 @@ cargo run --locked --release -p deckcraft-cli -- render --sample --all --scale 1
 ```sh
 cargo run --locked -p deckcraft -- --sample
 ```
+
+<a name="roadmap"></a>
+
 ## แผนการพัฒนา
 
 DeckCraft ต้นทางยังอยู่ในระยะ **อัลฟา** ตัวเลขจากเอกสารต้นทาง (84% ของฟีเจอร์ที่ติดตาม, 92% ของฟีเจอร์หลักที่วัดผลแล้ว และความพร้อมใช้งานประมาณ 55%) เป็นข้อมูลอ้างอิงจาก upstream ไม่ใช่ผลทดสอบใหม่ของ fork นี้
-
-<a name="downloads"></a>
-
-
 
 <a name="the-crafting-apps"></a>
 
