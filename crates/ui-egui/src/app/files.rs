@@ -900,11 +900,33 @@ impl SlideApp {
         let outcome = match result {
             Ok(receipt) => match mark_saved_snapshot(&mut self.session, pending.uid, pending.snapshot, None) {
                 Ok(()) => {
-                    if let Some(url) = receipt.url {
+                    let url = receipt
+                        .url
+                        .clone()
+                        .or_else(|| self.cloud_files.get(&pending.uid).map(|file| file.url.clone()))
+                        .unwrap_or_default();
+                    if receipt.created_copy {
                         self.cloud_files.insert(
                             pending.uid,
-                            crate::cloud_open::CloudFileReference { url, name: receipt.name.clone(), format: pending.format, vba_project: None },
+                            crate::cloud_open::CloudFileReference {
+                                url,
+                                name: receipt.name.clone(),
+                                format: pending.format.clone(),
+                                vba_project: None,
+                                #[cfg(not(target_arch = "wasm32"))]
+                                onedrive_item: receipt.onedrive_item.clone(),
+                            },
                         );
+                    } else if let Some(file) = self.cloud_files.get_mut(&pending.uid) {
+                        file.name = receipt.name.clone();
+                        file.format = pending.format.clone();
+                        if let Some(url) = receipt.url.clone() {
+                            file.url = url;
+                        }
+                        #[cfg(not(target_arch = "wasm32"))]
+                        if receipt.onedrive_item.is_some() {
+                            file.onedrive_item = receipt.onedrive_item.clone();
+                        }
                     }
                     let action = if receipt.created_copy { "Saved a new cloud copy" } else { "Saved to the cloud" };
                     self.set_status(format!("{action}: {}", receipt.name));

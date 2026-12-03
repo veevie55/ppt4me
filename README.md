@@ -65,14 +65,14 @@
 | **ตรวจทานและกู้คืน** | ความคิดเห็น ตอบกลับ resolve ตรวจคำสะกดตามพจนานุกรม ตรวจ accessibility ประวัติ Undo/Redo กู้คืนเอกสารที่ยังไม่บันทึก เปิดสำเนาซ่อมเมื่อพบข้อมูลเสียหายโดยไม่ทับต้นฉบับ |
 | **ไฟล์งานนำเสนอ** | เปิด/บันทึก .deckcraft และ OOXML .pptx/.pptm/.ppsx/.ppsm/.potx/.potm; นำเข้า PowerPoint 97–2003 .ppt/.pot/.pps เป็นไฟล์ใหม่; รองรับโครงร่างข้อความ/RTF ตามตัวอ่านและเขียน; ไม่รองรับเปิดไฟล์นำเสนอที่เข้ารหัสรหัสผ่าน และไม่กล่าวอ้างการรัน VBA |
 | **ส่งออกและพิมพ์** | ส่งออก PDF มี text layer แบบสไลด์ บันทึกย่อ หรือเอกสารประกอบ; เลือกช่วง/กระดาษ; PNG JPEG GIF เคลื่อนไหว โครงร่างข้อความ และ RTF ตามชนิดที่รองรับ |
-| **งานนำเสนอบนคลาวด์** | เปิดลิงก์แชร์ Google Drive/Google Slides (รวม .gslides) และ OneDrive; Google Slides native และ PowerPoint ที่รองรับบันทึกกลับเมื่อบัญชีมีสิทธิ์; PPT/PPS เก็บต้นฉบับและสร้าง PPTX/PPSX ใหม่ในโฟลเดอร์เดิม; ตั้ง OAuth ใน Preferences และให้สิทธิ์ตามผู้ให้บริการ |
+| **งานนำเสนอบนคลาวด์** | บนเดสก์ท็อปเรียกดูรายการไฟล์ 100 รายการแรกในโฟลเดอร์รากของ Google Drive หรือ OneDrive และเปิดผ่านลิงก์แชร์ได้; เว็บเปิดผ่านลิงก์แชร์; Google Slides และ PowerPoint ที่รองรับบันทึกกลับได้เมื่อบัญชีมีสิทธิ์; PPT/PPS สร้าง PPTX/PPSX ใหม่และเก็บต้นฉบับไว้; ตั้ง OAuth ใน Preferences |
 | **ระบบอัตโนมัติและเว็บ** | คำสั่งรหัสเดียวผ่านเอนจิน CLI, JSON control, MCP stdio และการเชื่อมแอปด้วย token; จำกัด read/write roots; เว็บ WebAssembly ใช้ WebGPU หรือ WebGL2; รุ่นที่เผยแพร่ของ fork นี้ Linux และเว็บ |
 
 </details>
 
 [ทะเบียนคำสั่งในซอร์ส](crates/engine/src/cmd.rs) · [ระบบอัตโนมัติ](#agents-cli-and-mcp)
 
-การบันทึกกลับใช้ OAuth client ID ที่ตั้งค่าใน Preferences และต้องให้ Google Drive หรือ Microsoft Graph `Files.ReadWrite.All` ตามผู้ให้บริการ Google Slides และไฟล์ PowerPoint ที่รองรับจะบันทึกทับไฟล์เดิมเมื่อบัญชีที่ยืนยันตัวตนมีสิทธิ์แก้ไข; ไฟล์ `.ppt` และ `.pps` จะสร้างไฟล์ `.pptx` และ `.ppsx` ใหม่ในโฟลเดอร์เดียวกัน เฉพาะ build ที่เผยแพร่ผ่าน GitHub Pages เท่านั้นที่อ่านค่าเริ่มต้นจาก repository variables `PPT4ME_GOOGLE_OAUTH_CLIENT_ID` และ `PPT4ME_MICROSOFT_OAUTH_CLIENT_ID`; build แบบอื่นจะไม่ฝัง client ID เหล่านี้
+การบันทึกกลับใช้ OAuth client ID ที่ตั้งค่าใน Preferences และต้องให้ Google Drive หรือ Microsoft Graph `Files.ReadWrite.All` ตามผู้ให้บริการ Google Slides และไฟล์ PowerPoint ที่รองรับจะบันทึกทับไฟล์เดิมเมื่อบัญชีที่ยืนยันตัวตนมีสิทธิ์แก้ไข; ไฟล์ `.ppt` และ `.pps` จะสร้างไฟล์ `.pptx` และ `.ppsx` ใหม่ในโฟลเดอร์เดียวกัน บนเดสก์ท็อปจะแสดงรายการไฟล์ 100 รายการแรกในโฟลเดอร์ราก; ใช้ลิงก์แชร์เพื่อเปิดไฟล์จากโฟลเดอร์อื่น เฉพาะ build ที่เผยแพร่ผ่าน GitHub Pages เท่านั้นที่อ่านค่าเริ่มต้นจาก repository variables `PPT4ME_GOOGLE_OAUTH_CLIENT_ID` และ `PPT4ME_MICROSOFT_OAUTH_CLIENT_ID`; build แบบอื่นจะไม่ฝัง client ID เหล่านี้ ดู [วิธีตั้งค่าและข้อจำกัดของไฟล์คลาวด์](docs/cloud-files.md)
 
 ![สไลด์ตัวอย่างสี่หน้าที่เรนเดอร์จาก ppt4Me แสดงตัวอย่างการจัดหน้าและองค์ประกอบสไลด์](assets/readme/sample-slides.jpg)
 

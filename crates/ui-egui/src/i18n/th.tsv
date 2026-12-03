@@ -1629,6 +1629,12 @@ shapes	Freeform: Scribble	รูปอิสระ: ลายเส้น
 	Open link	เปิดลิงก์
 	Downloading the presentation…	กำลังดาวน์โหลดงานนำเสนอ…
 	Sign in and open	ลงชื่อเข้าใช้และเปิด
+	Browse supported presentations in the first 100 files in your account root; use a sharing link for other locations.	เรียกดูงานนำเสนอที่รองรับจาก 100 ไฟล์แรกในโฟลเดอร์รากของบัญชี และใช้ลิงก์แชร์สำหรับตำแหน่งอื่น
+	Browse Google Drive	เรียกดู Google Drive
+	Browse OneDrive	เรียกดู OneDrive
+	Connecting to cloud storage…	กำลังเชื่อมต่อพื้นที่จัดเก็บบนคลาวด์…
+	No supported presentations were found in the first 100 files in the account root.	ไม่พบงานนำเสนอที่รองรับใน 100 ไฟล์แรกของโฟลเดอร์รากบัญชี
+	Presentations in the first 100 files in the account root	งานนำเสนอใน 100 ไฟล์แรกของโฟลเดอร์รากบัญชี
 	Cloud access	การเข้าถึงคลาวด์
 	Google OAuth client ID	Client ID สำหรับ OAuth ของ Google
 	Microsoft OAuth client ID	Client ID สำหรับ OAuth ของ Microsoft

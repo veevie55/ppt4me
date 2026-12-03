@@ -211,6 +211,18 @@ impl SlideApp {
             cloud_open_target: None,
             #[cfg(not(target_arch = "wasm32"))]
             cloud_open_result: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_browse_result: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_browse_files: Vec::new(),
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_browse_loaded: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_browse_pending: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_browse_error: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            cloud_open_item: None,
             cloud_files: Default::default(),
             #[cfg(target_arch = "wasm32")]
             cloud_save_pending: None,
