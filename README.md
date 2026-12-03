@@ -34,13 +34,12 @@
 - [เริ่มใช้งาน](#getting-started)
 - [ระบบอัตโนมัติ](#agents-cli-and-mcp)
 - [แผนการพัฒนา](#roadmap)
-- [ดาวน์โหลด](#downloads)
 - [เครื่องมือสร้างสรรค์ของ ArtCraft](#the-crafting-apps)
 - [สัญญาอนุญาตและเครดิต](#license-and-credits)
 
 ![หน้าต่างตัวแก้ไข ppt4Me บน Linux แสดงแถบเครื่องมือ รายการสไลด์ และสไลด์ตัวอย่าง](assets/readme/editor-sample.jpg)
 
-*หน้าต่างตัวแก้ไขจาก Linux build ของ v1.0.0 ขณะเปิดชุดสไลด์ตัวอย่างในแอป*
+*หน้าต่างตัวแก้ไขจาก Linux build ขณะเปิดชุดสไลด์ตัวอย่างในแอป*
 
 <a name="what-works-today"></a>
 
@@ -88,7 +87,7 @@
 2. เมื่อเปิดไฟล์ เอนจินตรวจชนิดไฟล์และแปลงข้อมูลเป็นโมเดล `Presentation` ในหน่วยความจำ ตัวจัดการ `Session` ประมวลผลคำสั่งและเก็บประวัติการแก้ไข [เอนจิน](crates/engine/src/lib.rs) · [คำสั่งไฟล์](crates/engine/src/cmd/file.rs) · [โมเดลเอกสาร](crates/model)
 3. โมเดลเดียวกันใช้สร้างภาพบนหน้าจอ เล่นการเปลี่ยนสไลด์หรือภาพเคลื่อนไหว และบันทึกหรือส่งออกตามรูปแบบที่เลือก [เรนเดอร์](crates/render) · [ภาพเคลื่อนไหว](crates/anim) · [PDF](crates/pdf)
 
-เดสก์ท็อปรันเป็นโปรแกรมเนทีฟ ส่วนเว็บคอมไพล์เป็น WebAssembly และแสดงผลด้วย WebGPU หรือ WebGL2 [คู่มือโฮสต์เว็บ](packaging/web/README.md)
+เว็บคอมไพล์เป็น WebAssembly และแสดงผลด้วย WebGPU หรือ WebGL2 [คู่มือโฮสต์เว็บ](packaging/web/README.md)
 
 <a name="getting-started"></a>
 
@@ -107,90 +106,11 @@ cargo run --locked --release -p deckcraft-cli -- render --sample --all --scale 1
 ```sh
 cargo run --locked -p deckcraft -- --sample
 ```
-
-บน Linux การ build รุ่นเดสก์ท็อปต้องมีเฮดเดอร์ ALSA สำหรับเสียงในโหมดนำเสนอ ใช้ `libasound2-dev` บน Debian/Ubuntu, `alsa-lib-devel` บน Fedora หรือ `alsa-lib` บน Arch หากขาดเฮดเดอร์ การ build จะหยุดที่ `alsa-sys`
-
-การ build เว็บให้ใช้ `bash tools/build_web_app.sh` ซึ่งจะดึงและตรวจสอบฐานข้อมูลฟอนต์โอเพนซอร์สที่ตรึง revision ไว้ใน `assets/fonts/system-db/` ก่อนคอมไพล์ วิธีนี้ใช้ทั้งกับ build ในเครื่องและ GitHub Pages [รายละเอียดฐานข้อมูลฟอนต์](assets/fonts/SYSTEM-DATABASE.md) [craft-fonts](https://github.com/storytold/craft-fonts)
-
-การส่งออก PDF ใช้ตัวเขียนร่วม `craft-pdf` โดยปิดฟีเจอร์นำเข้า [ข้อกำหนดและวิธีทดสอบ PDF](crates/pdf/README.md)
-
-ผู้ใช้ Gentoo สามารถติดตั้งแพ็กเกจ `app-office/deckcraft-bin` ที่ชุมชนดูแลได้ [::snakebyte overlay](https://github.com/switch87/snakebyte-overlay)
-
-```sh
-eselect repository add snakebyte git https://github.com/switch87/snakebyte-overlay.git
-emaint sync -r snakebyte
-echo 'app-office/deckcraft-bin ~amd64' >> /etc/portage/package.accept_keywords/deckcraft
-emerge --ask app-office/deckcraft-bin
-```
-
-### บันทึกการทำงาน
-
-เดสก์ท็อปเขียน log ทั้งในเทอร์มินัลและ `logs/deckcraft.log` ในโฟลเดอร์การตั้งค่าเดียวกับ `ui.json` และ `prefs.json`
-
-| ระบบ | โฟลเดอร์ log |
-|---|---|
-| Linux | `~/.config/deckcraft/logs/` หรือ `$XDG_CONFIG_HOME/deckcraft/logs/` |
-
-แนบไฟล์นี้เมื่อแจ้งปัญหาเกี่ยวกับแอปปิดกะทันหัน การกู้คืนงานล้มเหลว ส่วนที่ข้ามระหว่างนำเข้า หรือเสียงไม่ออก เมื่อเปิดแอปอีกครั้ง โปรแกรมจะหมุน log เก่าไปเป็น `deckcraft.1.log` และ `deckcraft.2.log` ไฟล์หนึ่งจำกัดขนาด 16 MiB คำสั่ง `--version` เปิดดูเวอร์ชันโดยไม่สร้างไฟล์ log
-
-ค่าเริ่มต้นของ `RUST_LOG` คือ `info` สำหรับ crate ของ DeckCraft และ `warn` สำหรับส่วนอื่น ตัวอย่างการตั้งค่าคือ `RUST_LOG=debug`, `RUST_LOG=warn,deckcraft_pptx=trace` และ `RUST_LOG=info,wgpu_core=warn` ใช้ `deckcraft*=debug` เพื่อจับทุก target ที่ขึ้นต้นด้วย `deckcraft` แอปเว็บเขียน log ในคอนโซลของเบราว์เซอร์ และ callback เสียงแบบเรียลไทม์ไม่เขียน log [จุดเริ่มต้นของตัวบันทึกเดสก์ท็อป](apps/deckcraft/src/main.rs)
-
-<a name="agents-cli-and-mcp"></a>
-
-## ระบบอัตโนมัติ
-
-คำสั่งของตัวแก้ไขมีรหัสคงที่ ใช้รหัสเดียวกันได้ในสคริปต์ CLI และ MCP
-
-```sh
-deckcraft-cli commands format.
-deckcraft-cli run --sample --cmd 'slide.new={"layout":"titleOnly","title":"Hello"}' --save hello.deckcraft
-deckcraft-cli mcp
-deckcraft-cli mcp --connect 7990 --control-token-file PATH
-deckcraft-cli mcp --automation-read-root DIR --automation-write-root DIR
-```
-
-`mcp` เริ่มเซิร์ฟเวอร์ผ่าน stdio แบบไม่เปิดหน้าต่าง ใช้ `--connect` พร้อมไฟล์โทเคนเพื่อควบคุมแอปที่เปิดอยู่ หรือกำหนดโฟลเดอร์ที่อนุญาตให้อ่านและเขียนสำหรับงานแบบ headless ด้วย `--automation-read-root` และ `--automation-write-root`
-
-<a name="roadmap"></a>
-
 ## แผนการพัฒนา
 
 DeckCraft ต้นทางยังอยู่ในระยะ **อัลฟา** ตัวเลขจากเอกสารต้นทาง (84% ของฟีเจอร์ที่ติดตาม, 92% ของฟีเจอร์หลักที่วัดผลแล้ว และความพร้อมใช้งานประมาณ 55%) เป็นข้อมูลอ้างอิงจาก upstream ไม่ใช่ผลทดสอบใหม่ของ fork นี้
 
 <a name="downloads"></a>
-
-## ดาวน์โหลด
-
-เลือกไฟล์จาก release ที่ต้องการ เพราะแต่ละรุ่นสร้างแพ็กเกจตามเป้าหมายที่เลือกใน workflow ตารางต่อไปนี้แสดงรูปแบบชื่อไฟล์ที่โปรเจกต์ใช้ โดย `<ver>` คือเลขรุ่น ตรวจสอบ SHA‑256 ของไฟล์ที่ดาวน์โหลดด้วย `SHA256SUMS.txt` ใน release [รุ่นล่าสุด](https://github.com/veevie55/ppt4me/releases/latest) · [ทุกรุ่น](https://github.com/veevie55/ppt4me/releases)
-
-### Linux
-
-| รูปแบบ | x86_64 | aarch64 (ARM64) |
-|---|---|---|
-| AppImage | `ppt4me-<ver>-linux-x86_64.AppImage` | `ppt4me-<ver>-linux-aarch64.AppImage` |
-| Flatpak | `ppt4me-<ver>-linux-x86_64.flatpak` | `ppt4me-<ver>-linux-aarch64.flatpak` |
-| Debian/Ubuntu | `ppt4me-<ver>-linux-x86_64.deb` | `ppt4me-<ver>-linux-aarch64.deb` |
-| Fedora/RHEL/openSUSE | `ppt4me-<ver>-linux-x86_64.rpm` | `ppt4me-<ver>-linux-aarch64.rpm` |
-| Tarball | `ppt4me-<ver>-linux-x86_64.tar.gz` | `ppt4me-<ver>-linux-aarch64.tar.gz` |
-
-AppImage ใช้ไฟล์ `.zsync` กับ AppImageUpdate ได้ และ Flatpak ติดตั้งด้วย `flatpak install --user <file>` เป้าหมาย RISC‑V 64 ใช้ tarball `ppt4me-<ver>-linux-riscv64.tar.gz` ที่ต้องมี glibc 2.39 ขึ้นไป [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate)
-
-ไลบรารีระบบหน้าต่าง GPU และกล่องเลือกไฟล์จะถูกโหลดระหว่างรันผ่าน `x11-dl`, `xkbcommon-dl`, `ash`, `glutin` และ `rfd` ผลจาก `ldd` จึงแสดงได้เพียงส่วนที่ลิงก์โดยตรง เช่น `libasound.so.2` สำหรับเสียงของตัวแก้ไข CLI ทำงานได้โดยไม่ต้องใช้จอหรือเสียง ตัวติดตั้ง DEB และ RPM ระบุไลบรารีเหล่านี้ไว้ ส่วนการแตก tarball ต้องเตรียมเอง [รายการ dependency](packaging/linux/nfpm.yaml)
-
-ตัวอย่างชื่อแพ็กเกจบน Alpine v3.22 สำหรับผู้ที่ build จากซอร์สบน musl
-
-```sh
-apk add libx11 libxcursor libxrandr libxi libxkbcommon xkeyboard-config \
-        wayland-libs-client alsa-lib \
-        vulkan-loader mesa-vulkan-swrast \
-        mesa-gl mesa-egl mesa-dri-gallium \
-        xdg-desktop-portal
-```
-
-- สำหรับ VM ใช้ `mesa-vulkan-swrast` เป็น Vulkan แบบซอฟต์แวร์ หากมี GPU ให้ใช้ไดรเวอร์ที่ตรงกับอุปกรณ์ โปรแกรมยังใช้ Mesa GL ได้เมื่อไม่มี Vulkan แต่อาจช้าลง
-- กล่องเปิดและบันทึกไฟล์ใช้ `xdg-desktop-portal` กับ backend อย่าง `-gtk` หรือ `-kde` บน wlroots ที่ใช้ `-wlr` สามารถติดตั้ง `zenity` สำหรับกล่องเลือกไฟล์ ส่วน `xkeyboard-config` ให้ข้อมูลแป้นพิมพ์ XKB
-- Void Linux แบบ musl ใช้ตัวโหลด `/lib/ld-musl-x86_64.so.1` และแพ็กเกจเทียบเท่า เช่น `libX11 libXcursor libXrandr libXi libxkbcommon xkeyboard-config wayland alsa-lib vulkan-loader mesa xdg-desktop-portal`
-- การ build บน Alpine ต้องมี `build-base pkgconf alsa-lib-dev` เพิ่มเติม โปรแกรมอ่านฟอนต์จาก `/usr/share/fonts` และมีฟอนต์สำหรับงานนำเสนอที่ฝังมาในแอป
 
 ### เว็บ
 
