@@ -112,9 +112,7 @@ DeckCraft ต้นทางยังอยู่ในระยะ **อัล�
 
 <a name="downloads"></a>
 
-### เว็บ
 
-เปิดเว็บแอปได้จาก GitHub Pages [ppt4Me บนเว็บ](https://veevie55.github.io/ppt4me/).
 
 <a name="the-crafting-apps"></a>
 
