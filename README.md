@@ -32,7 +32,6 @@
 - [ฟีเจอร์](#what-works-today)
 - [ภาพรวมการทำงาน](#how-ppt4me-works)
 - [เริ่มใช้งาน](#getting-started)
-- [ระบบอัตโนมัติ](#agents-cli-and-mcp)
 - [แผนการพัฒนา](#roadmap)
 - [เครื่องมือสร้างสรรค์ของ ArtCraft](#the-crafting-apps)
 - [สัญญาอนุญาตและเครดิต](#license-and-credits)
