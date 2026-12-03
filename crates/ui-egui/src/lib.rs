@@ -218,22 +218,20 @@ pub struct SlideApp {
     pub(crate) cloud_open_pending: bool,
     /// Share link associated with the in-progress cloud open.
     pub(crate) cloud_open_target: Option<String>,
+    /// Account file identity associated with the in-progress cloud open, when selected from a listing.
+    pub(crate) cloud_open_source: Option<cloud_open::CloudFileSource>,
     #[cfg(not(target_arch = "wasm32"))]
     cloud_open_result: Option<std::sync::mpsc::Receiver<Result<(String, Vec<u8>, Option<cloud_open::OneDriveItem>), String>>>,
     /// OAuth result for the desktop cloud account browser.
     #[cfg(not(target_arch = "wasm32"))]
     cloud_browse_result: Option<std::sync::mpsc::Receiver<Result<Vec<cloud_open::CloudListFile>, String>>>,
     /// Files listed in the root folder of the selected cloud account.
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) cloud_browse_files: Vec<cloud_open::CloudListFile>,
     /// Whether the current cloud account list has completed.
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) cloud_browse_loaded: bool,
     /// Whether the account file list is still loading.
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) cloud_browse_pending: bool,
     /// Problem returned while listing the account's cloud files.
-    #[cfg(not(target_arch = "wasm32"))]
     pub(crate) cloud_browse_error: Option<String>,
     /// OneDrive item metadata needed to save a listed presentation back in place.
     #[cfg(not(target_arch = "wasm32"))]

@@ -5,6 +5,37 @@ use std::time::Duration;
 
 use crate::SlideApp;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CloudProvider {
+    GoogleDrive,
+    OneDrive,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CloudFileSource {
+    pub provider: CloudProvider,
+    pub id: String,
+    pub mime_type: Option<String>,
+    pub drive_id: Option<String>,
+    pub parent_id: Option<String>,
+    pub e_tag: Option<String>,
+    pub version: Option<String>,
+    pub resource_key: Option<String>,
+}
+
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CloudListFile {
+    pub name: String,
+    pub url: String,
+    pub source: CloudFileSource,
+    #[cfg(not(target_arch = "wasm32"))]
+    #[serde(skip)]
+    pub(crate) onedrive_item: Option<OneDriveItem>,
+}
+
 /// The HTTPS source associated with a presentation adopted from a cloud share link.
 #[derive(Clone)]
 pub(crate) struct CloudFileReference {
@@ -12,16 +43,21 @@ pub(crate) struct CloudFileReference {
     pub(crate) name: String,
     pub(crate) format: String,
     pub(crate) vba_project: Option<Vec<u8>>,
+    pub(crate) source: Option<CloudFileSource>,
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) onedrive_item: Option<OneDriveItem>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CloudSaveReceipt {
     pub name: String,
     pub url: Option<String>,
     pub created_copy: bool,
+    #[serde(default)]
+    pub source: Option<CloudFileSource>,
     #[cfg(not(target_arch = "wasm32"))]
+    #[serde(skip)]
     pub(crate) onedrive_item: Option<OneDriveItem>,
 }
 
@@ -33,14 +69,6 @@ pub(crate) struct OneDriveItem {
     pub(crate) parent_id: Option<String>,
     pub(crate) e_tag: Option<String>,
     pub(crate) name: String,
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-#[derive(Clone)]
-pub(crate) struct CloudListFile {
-    pub(crate) name: String,
-    pub(crate) url: String,
-    pub(crate) onedrive_item: Option<OneDriveItem>,
 }
 
 /// Snapshot held until the provider confirms an asynchronous upload.
@@ -279,7 +307,21 @@ fn list_cloud_files(provider: Provider, token: &str) -> Result<Vec<CloudListFile
                 } else {
                     format!("https://drive.google.com/file/d/{id}/view")
                 };
-                results.push(CloudListFile { name, url, onedrive_item: None });
+                results.push(CloudListFile {
+                    name,
+                    url,
+                    source: CloudFileSource {
+                        provider: CloudProvider::GoogleDrive,
+                        id: id.to_owned(),
+                        mime_type: file.get("mimeType").and_then(serde_json::Value::as_str).map(str::to_owned),
+                        drive_id: None,
+                        parent_id: None,
+                        e_tag: None,
+                        version: file.get("version").and_then(serde_json::Value::as_str).map(str::to_owned),
+                        resource_key: None,
+                    },
+                    onedrive_item: None,
+                });
             }
             Ok(results)
         }
@@ -310,7 +352,21 @@ fn list_cloud_files(provider: Provider, token: &str) -> Result<Vec<CloudListFile
                     .filter(|url| is_supported_share_url(url))
                     .unwrap_or_default()
                     .to_owned();
-                results.push(CloudListFile { name: name.to_owned(), url, onedrive_item: Some(item) });
+                results.push(CloudListFile {
+                    name: name.to_owned(),
+                    url,
+                    source: CloudFileSource {
+                        provider: CloudProvider::OneDrive,
+                        id: item.id.clone(),
+                        mime_type: file.pointer("/file/mimeType").and_then(serde_json::Value::as_str).map(str::to_owned),
+                        drive_id: Some(item.drive_id.clone()),
+                        parent_id: item.parent_id.clone(),
+                        e_tag: item.e_tag.clone(),
+                        version: None,
+                        resource_key: None,
+                    },
+                    onedrive_item: Some(item),
+                });
             }
             Ok(results)
         }
@@ -386,7 +442,7 @@ pub(crate) fn save_to_cloud(
         let Some(service) = app.services.cloud_open.as_mut() else {
             return Err("Cloud saving is unavailable in this browser.".into());
         };
-        (service.save)(remote.url, app.cloud_oauth.clone(), output_name, bytes);
+        (service.save)(remote.url, remote.source, app.cloud_oauth.clone(), output_name, bytes);
         app.cloud_save_pending = Some(pending);
         app.set_status(format!("Signing in to save {status_name} to the cloud…"));
     }
@@ -598,7 +654,7 @@ fn upload_with_token(
                 .send(bytes)
                 .map_err(|error| format!("Could not write the shared file. Check that its link grants edit access: {error}"))?;
             let saved_name = if google_slides { source_ext } else { output_name };
-            Ok(CloudSaveReceipt { name: saved_name.to_owned(), url: None, created_copy: false, onedrive_item: None })
+            Ok(CloudSaveReceipt { name: saved_name.to_owned(), url: None, created_copy: false, source: None, onedrive_item: None })
         }
         Provider::Microsoft => {
             use base64::Engine as _;
@@ -669,7 +725,7 @@ fn upload_with_token(
                 .header("Content-Type", mime)
                 .send(bytes)
                 .map_err(|error| format!("Could not write the shared file. Check that its link grants edit access: {error}"))?;
-            Ok(CloudSaveReceipt { name: output_name.to_owned(), url: None, created_copy: false, onedrive_item: None })
+            Ok(CloudSaveReceipt { name: output_name.to_owned(), url: None, created_copy: false, source: None, onedrive_item: None })
         }
     }
 }
@@ -773,7 +829,17 @@ fn upload_onedrive_item_with_token(
         .and_then(|metadata| metadata.get("webUrl"))
         .and_then(serde_json::Value::as_str)
         .map(str::to_owned);
-    Ok(CloudSaveReceipt { name: output_name.to_owned(), url, created_copy: false, onedrive_item: Some(updated) })
+    let source = CloudFileSource {
+        provider: CloudProvider::OneDrive,
+        id: updated.id.clone(),
+        mime_type: None,
+        drive_id: Some(updated.drive_id.clone()),
+        parent_id: updated.parent_id.clone(),
+        e_tag: updated.e_tag.clone(),
+        version: None,
+        resource_key: None,
+    };
+    Ok(CloudSaveReceipt { name: output_name.to_owned(), url, created_copy: false, source: Some(source), onedrive_item: Some(updated) })
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -820,7 +886,7 @@ fn create_google_file(
         .and_then(serde_json::Value::as_str)
         .map(str::to_owned)
         .or_else(|| Some(format!("https://drive.google.com/file/d/{id}/view")));
-    Ok(CloudSaveReceipt { name, url, created_copy: true, onedrive_item: None })
+    Ok(CloudSaveReceipt { name, url, created_copy: true, source: None, onedrive_item: None })
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -871,7 +937,17 @@ fn create_onedrive_file(
     let name = saved_item.get("name").and_then(serde_json::Value::as_str).unwrap_or(output_name).to_owned();
     let url = saved_item.get("webUrl").and_then(serde_json::Value::as_str).map(str::to_owned);
     let onedrive_item = onedrive_item_from_metadata(&saved_item);
-    Ok(CloudSaveReceipt { name, url, created_copy: true, onedrive_item })
+    let source = onedrive_item.as_ref().map(|item| CloudFileSource {
+        provider: CloudProvider::OneDrive,
+        id: item.id.clone(),
+        mime_type: None,
+        drive_id: Some(item.drive_id.clone()),
+        parent_id: item.parent_id.clone(),
+        e_tag: item.e_tag.clone(),
+        version: None,
+        resource_key: None,
+    });
+    Ok(CloudSaveReceipt { name, url, created_copy: true, source, onedrive_item })
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -1002,76 +1078,121 @@ impl SlideApp {
         self.open_cloud_link_mode(url, false, None);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
-    fn browse_cloud_provider(&mut self, provider: Provider, ctx: &egui::Context) {
+    fn browse_cloud_provider(&mut self, provider: CloudProvider, ctx: &egui::Context) {
+        #[cfg(target_arch = "wasm32")]
+        let _ = ctx;
         if self.cloud_open_pending || self.cloud_browse_pending {
             return;
         }
         let client_id = match provider {
-            Provider::Google => self.cloud_oauth.google_client_id.trim(),
-            Provider::Microsoft => self.cloud_oauth.microsoft_client_id.trim(),
+            CloudProvider::GoogleDrive => self.cloud_oauth.google_client_id.trim(),
+            CloudProvider::OneDrive => self.cloud_oauth.microsoft_client_id.trim(),
         };
         if client_id.is_empty() {
             self.cloud_browse_error = Some("Set the provider OAuth client ID in Preferences before browsing private files.".into());
             return;
         }
-        let scope = match provider {
-            Provider::Google => "https://www.googleapis.com/auth/drive.readonly",
-            Provider::Microsoft => "Files.Read User.Read offline_access",
-        };
         self.cloud_browse_pending = true;
         self.cloud_browse_loaded = false;
         self.cloud_browse_files.clear();
         self.cloud_browse_error = None;
-        match begin_native_oauth(provider, client_id.to_owned(), scope, move |token| list_cloud_files(provider, token)) {
-            Ok((authorize_url, receiver)) => {
-                self.cloud_browse_result = Some(receiver);
-                ctx.open_url(egui::OpenUrl::new_tab(authorize_url));
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let native_provider = match provider {
+                CloudProvider::GoogleDrive => Provider::Google,
+                CloudProvider::OneDrive => Provider::Microsoft,
+            };
+            let scope = match provider {
+                CloudProvider::GoogleDrive => "https://www.googleapis.com/auth/drive.readonly",
+                CloudProvider::OneDrive => "Files.Read User.Read offline_access",
+            };
+            match begin_native_oauth(native_provider, client_id.to_owned(), scope, move |token| list_cloud_files(native_provider, token)) {
+                Ok((authorize_url, receiver)) => {
+                    self.cloud_browse_result = Some(receiver);
+                    ctx.open_url(egui::OpenUrl::new_tab(authorize_url));
+                }
+                Err(error) => {
+                    self.cloud_browse_pending = false;
+                    self.cloud_browse_error = Some(error);
+                }
             }
-            Err(error) => {
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            if let Some(service) = self.services.cloud_open.as_mut() {
+                (service.browse)(provider, self.cloud_oauth.clone());
+            } else {
                 self.cloud_browse_pending = false;
-                self.cloud_browse_error = Some(error);
+                self.cloud_browse_error = Some("Cloud browsing is unavailable in this browser.".into());
             }
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
     fn open_cloud_list_file(&mut self, file: CloudListFile, ctx: &egui::Context) {
+        #[cfg(target_arch = "wasm32")]
+        let _ = ctx;
         if self.cloud_open_pending || self.cloud_browse_pending {
             return;
         }
-        let provider = if file.onedrive_item.is_some() { Provider::Microsoft } else { Provider::Google };
+        let provider = file.source.provider;
         let client_id = match provider {
-            Provider::Google => self.cloud_oauth.google_client_id.trim(),
-            Provider::Microsoft => self.cloud_oauth.microsoft_client_id.trim(),
+            CloudProvider::GoogleDrive => self.cloud_oauth.google_client_id.trim(),
+            CloudProvider::OneDrive => self.cloud_oauth.microsoft_client_id.trim(),
         };
         if client_id.is_empty() {
             self.cloud_browse_error = Some("Set the provider OAuth client ID in Preferences before opening private files.".into());
             return;
         }
-        let scope = match provider {
-            Provider::Google => "https://www.googleapis.com/auth/drive.readonly",
-            Provider::Microsoft => "Files.Read User.Read offline_access",
+        let url = if file.url.trim().is_empty() {
+            match provider {
+                CloudProvider::GoogleDrive => format!("https://drive.google.com/file/d/{}/view", file.source.id),
+                CloudProvider::OneDrive => "https://onedrive.live.com/".to_owned(),
+            }
+        } else {
+            file.url.clone()
         };
-        let url = file.url.clone();
-        let item = file.onedrive_item.clone();
         self.cloud_open_pending = true;
         self.cloud_open_target = Some(url.clone());
+        self.cloud_open_source = Some(file.source.clone());
         self.cloud_browse_error = None;
-        match begin_native_oauth(provider, client_id.to_owned(), scope, move |token| match item {
-            Some(item) => download_onedrive_item(token, &item).map(|(name, bytes, current)| (name, bytes, Some(current))),
-            None => download_with_token(&url, provider, token).map(|(name, bytes)| (name, bytes, None)),
-        }) {
-            Ok((authorize_url, receiver)) => {
-                self.cloud_open_item = file.onedrive_item;
-                self.cloud_open_result = Some(receiver);
-                ctx.open_url(egui::OpenUrl::new_tab(authorize_url));
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let native_provider = match provider {
+                CloudProvider::GoogleDrive => Provider::Google,
+                CloudProvider::OneDrive => Provider::Microsoft,
+            };
+            let scope = match provider {
+                CloudProvider::GoogleDrive => "https://www.googleapis.com/auth/drive.readonly",
+                CloudProvider::OneDrive => "Files.Read User.Read offline_access",
+            };
+            let item = file.onedrive_item.clone();
+            match begin_native_oauth(native_provider, client_id.to_owned(), scope, move |token| match item {
+                Some(item) => download_onedrive_item(token, &item).map(|(name, bytes, current)| (name, bytes, Some(current))),
+                None => download_with_token(&url, native_provider, token).map(|(name, bytes)| (name, bytes, None)),
+            }) {
+                Ok((authorize_url, receiver)) => {
+                    self.cloud_open_item = file.onedrive_item;
+                    self.cloud_open_result = Some(receiver);
+                    ctx.open_url(egui::OpenUrl::new_tab(authorize_url));
+                }
+                Err(error) => {
+                    self.cloud_open_pending = false;
+                    self.cloud_open_target = None;
+                    self.cloud_open_source = None;
+                    self.cloud_open_item = None;
+                    self.cloud_browse_error = Some(error);
+                }
             }
-            Err(error) => {
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            if let Some(service) = self.services.cloud_open.as_mut() {
+                (service.open_file)(file, self.cloud_oauth.clone());
+            } else {
                 self.cloud_open_pending = false;
                 self.cloud_open_target = None;
-                self.cloud_open_item = None;
-                self.cloud_browse_error = Some(error);
+                self.cloud_open_source = None;
+                self.cloud_browse_error = Some("Cloud file opening is unavailable in this browser.".into());
             }
         }
     }
@@ -1090,6 +1211,7 @@ impl SlideApp {
         }
         self.cloud_open_pending = true;
         self.cloud_open_target = Some(url.clone());
+        self.cloud_open_source = None;
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.cloud_open_item = None;
@@ -1243,6 +1365,25 @@ impl SlideApp {
                     ctx.request_repaint_after(Duration::from_millis(200));
                 }
             }
+            if self.cloud_browse_pending {
+                let result = self.services.cloud_open.as_mut().and_then(|service| (service.take_browse_result)());
+                if let Some(result) = result {
+                    self.cloud_browse_pending = false;
+                    self.cloud_browse_loaded = result.is_ok();
+                    match result {
+                        Ok(files) => {
+                            self.cloud_browse_files = files;
+                            self.cloud_browse_error = None;
+                        }
+                        Err(error) => {
+                            self.cloud_browse_files.clear();
+                            self.cloud_browse_error = Some(error);
+                        }
+                    }
+                } else {
+                    ctx.request_repaint_after(Duration::from_millis(200));
+                }
+            }
             if self.cloud_save_pending.is_some() {
                 let result = self.services.cloud_open.as_mut().and_then(|service| (service.take_save_result)());
                 if let Some(result) = result {
@@ -1262,6 +1403,7 @@ impl SlideApp {
         #[cfg(not(target_arch = "wasm32"))] onedrive_item: Option<OneDriveItem>,
     ) {
         let target = self.cloud_open_target.take();
+        let source = self.cloud_open_source.take();
         #[cfg(not(target_arch = "wasm32"))]
         let pending_item = self.cloud_open_item.take();
         #[cfg(not(target_arch = "wasm32"))]
@@ -1303,6 +1445,7 @@ impl SlideApp {
                     name: name.clone(),
                     format,
                     vba_project,
+                    source,
                     #[cfg(not(target_arch = "wasm32"))]
                     onedrive_item,
                 },
@@ -1328,21 +1471,14 @@ impl SlideApp {
         let mut open = self.cloud_link_dialog;
         let mut submit = None;
         let mut cancel = false;
-        #[cfg(not(target_arch = "wasm32"))]
         let mut browse_provider = None;
-        #[cfg(not(target_arch = "wasm32"))]
         let mut selected_file = None;
         egui::Window::new(crate::tl!("Open from Google Drive or OneDrive")).open(&mut open).show(ctx, |ui| {
-            ui.label(crate::tl!("Paste a Google Drive or OneDrive sharing link."));
-            ui.label(crate::tl!("Saving back requires OAuth client IDs and edit access on the share link."));
+            ui.label(crate::tl!("Browse private files or paste a Google Drive or OneDrive sharing link."));
+            ui.label(crate::tl!("Saving back requires OAuth client IDs and edit permission for the file."));
             ui.add(egui::TextEdit::singleline(&mut self.cloud_link_input).desired_width(420.0));
             ui.horizontal(|ui| {
-                let busy = self.cloud_open_pending || {
-                    #[cfg(not(target_arch = "wasm32"))]
-                    { self.cloud_browse_pending }
-                    #[cfg(target_arch = "wasm32")]
-                    { false }
-                };
+                let busy = self.cloud_open_pending || self.cloud_browse_pending;
                 if ui.add_enabled(!busy, egui::Button::new(crate::tl!("Open link"))).clicked() {
                     submit = Some(false);
                 }
@@ -1353,17 +1489,16 @@ impl SlideApp {
                     cancel = true;
                 }
             });
-            #[cfg(not(target_arch = "wasm32"))]
             {
                 ui.separator();
                 ui.label(crate::tl!("Browse supported presentations in the first 100 files in your account root; use a sharing link for other locations."));
                 ui.horizontal(|ui| {
                     let busy = self.cloud_open_pending || self.cloud_browse_pending;
                     if ui.add_enabled(!busy, egui::Button::new(crate::tl!("Browse Google Drive"))).clicked() {
-                        browse_provider = Some(Provider::Google);
+                        browse_provider = Some(CloudProvider::GoogleDrive);
                     }
                     if ui.add_enabled(!busy, egui::Button::new(crate::tl!("Browse OneDrive"))).clicked() {
-                        browse_provider = Some(Provider::Microsoft);
+                        browse_provider = Some(CloudProvider::OneDrive);
                     }
                 });
                 if self.cloud_browse_pending {
@@ -1394,11 +1529,9 @@ impl SlideApp {
             open = false;
         }
         self.cloud_link_dialog = open;
-        #[cfg(not(target_arch = "wasm32"))]
         if let Some(provider) = browse_provider {
             self.browse_cloud_provider(provider, ctx);
         }
-        #[cfg(not(target_arch = "wasm32"))]
         if let Some(file) = selected_file {
             self.open_cloud_list_file(file, ctx);
             if self.cloud_open_pending {

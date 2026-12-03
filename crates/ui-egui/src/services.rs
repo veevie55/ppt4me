@@ -20,10 +20,16 @@ pub struct CloudOpenServices {
     pub prepare_google_oauth: Box<dyn FnMut()>,
     /// Begin downloading the file named by a cloud share link.
     pub request: Box<dyn FnMut(String, crate::settings::CloudOAuthSettings, bool)>,
+    /// List supported account files after the browser OAuth flow completes.
+    pub browse: Box<dyn FnMut(crate::cloud_open::CloudProvider, crate::settings::CloudOAuthSettings)>,
+    /// Take a completed account file listing.
+    pub take_browse_result: Box<dyn FnMut() -> Option<Result<Vec<crate::cloud_open::CloudListFile>, String>>>,
+    /// Open one file selected from the account listing.
+    pub open_file: Box<dyn FnMut(crate::cloud_open::CloudListFile, crate::settings::CloudOAuthSettings)>,
     /// Take the completed download, if one is ready.
     pub take_result: Box<dyn FnMut() -> Option<Result<(String, Vec<u8>), String>>>,
     /// Write a presentation back to a writable cloud share link.
-    pub save: Box<dyn FnMut(String, crate::settings::CloudOAuthSettings, String, Vec<u8>)>,
+    pub save: Box<dyn FnMut(String, Option<crate::cloud_open::CloudFileSource>, crate::settings::CloudOAuthSettings, String, Vec<u8>)>,
     /// Take the result of the most recent cloud save.
     pub take_save_result: Box<dyn FnMut() -> Option<Result<crate::cloud_open::CloudSaveReceipt, String>>>,
 }

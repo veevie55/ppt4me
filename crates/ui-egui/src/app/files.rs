@@ -913,6 +913,7 @@ impl SlideApp {
                                 name: receipt.name.clone(),
                                 format: pending.format.clone(),
                                 vba_project: None,
+                                source: receipt.source.clone(),
                                 #[cfg(not(target_arch = "wasm32"))]
                                 onedrive_item: receipt.onedrive_item.clone(),
                             },
@@ -922,6 +923,9 @@ impl SlideApp {
                         file.format = pending.format.clone();
                         if let Some(url) = receipt.url.clone() {
                             file.url = url;
+                        }
+                        if receipt.source.is_some() {
+                            file.source = receipt.source.clone();
                         }
                         #[cfg(not(target_arch = "wasm32"))]
                         if receipt.onedrive_item.is_some() {
