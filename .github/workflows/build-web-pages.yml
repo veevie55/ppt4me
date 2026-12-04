@@ -4,6 +4,13 @@ name: Build Web App on GitHub Pages
 run-name: "Publish Web App"
 
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version number, e.g. 1.2.0 or 1.2.0-rc.1: shown in About when chosen below (empty = none)'
+        required: false
+        type: string
+        default: ''
   workflow_call:
     inputs:
       ref:
