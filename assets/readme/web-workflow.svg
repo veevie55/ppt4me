@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" role="img" aria-labelledby="title desc">
+  <title id="title">วิธีทำงานของ ppt4Me Web App</title>
+  <desc id="desc">เปิดงานนำเสนอจากไฟล์ในเครื่องหรือลงชื่อเข้าใช้คลาวด์ จากนั้นแก้ไขในแอปบนเบราว์เซอร์ แล้วบันทึก ดาวน์โหลด หรือส่งออก</desc>
+  <defs>
+    <linearGradient id="accent" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#9A3A1F"/>
+      <stop offset="1" stop-color="#F26B1D"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#5C321E" flood-opacity=".11"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="720" rx="34" fill="#F7F4EE"/>
+  <text x="72" y="88" fill="#71321D" font-family="'Noto Sans Thai', sans-serif" font-size="43" font-weight="700">เปิดไฟล์ · แก้ไขในเว็บ · ส่งต่องานได้ทันที</text>
+  <text x="74" y="130" fill="#6B625A" font-family="'Noto Sans Thai', sans-serif" font-size="23">ไฟล์อยู่บนอุปกรณ์หรือคลาวด์ ก็ทำงานผ่านตัวแก้ไขเดียวกัน</text>
+
+  <!-- cards -->
+  <g filter="url(#shadow)">
+    <rect x="58" y="184" width="450" height="420" rx="28" fill="#FFFFFF"/>
+    <rect x="575" y="184" width="450" height="420" rx="28" fill="#FFFFFF"/>
+    <rect x="1092" y="184" width="450" height="420" rx="28" fill="#FFFFFF"/>
+  </g>
+  <!-- arrows -->
+  <path d="M520 388 H558" stroke="#F26B1D" stroke-width="8" stroke-linecap="round"/>
+  <path d="M548 374 L564 388 L548 402" fill="none" stroke="#F26B1D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M1037 388 H1075" stroke="#F26B1D" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1065 374 L1081 388 L1065 402" fill="none" stroke="#F26B1D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- step 1 -->
+  <circle cx="106" cy="245" r="29" fill="url(#accent)"/>
+  <text x="106" y="255" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="24" font-weight="700">1</text>
+  <text x="154" y="255" fill="#71321D" font-family="'Noto Sans Thai', sans-serif" font-size="31" font-weight="700">เปิดงานนำเสนอ</text>
+  <g font-family="'Noto Sans Thai', sans-serif" font-size="23" fill="#3F3B38">
+    <rect x="94" y="298" width="374" height="76" rx="18" fill="#FFF2DA"/>
+    <text x="118" y="330" font-size="21" font-weight="700" fill="#9A3A1F">จากอุปกรณ์</text>
+    <text x="118" y="359" font-size="20">เลือกไฟล์ · ลากแล้ววาง</text>
+    <rect x="94" y="393" width="374" height="88" rx="18" fill="#F8F4EF"/>
+    <text x="118" y="426" font-size="21" font-weight="700" fill="#9A3A1F">จากคลาวด์</text>
+    <text x="118" y="457" font-size="20">Google Drive · OneDrive · ลิงก์แชร์</text>
+  </g>
+  <text x="94" y="530" fill="#6D6258" font-family="'Noto Sans Thai', sans-serif" font-size="20">รองรับ .pptx · .deckcraft · โครงร่าง</text>
+  <text x="94" y="563" fill="#6D6258" font-family="'Noto Sans Thai', sans-serif" font-size="20">รวมถึง PowerPoint รุ่นก่อนหน้า</text>
+
+  <!-- step 2 -->
+  <circle cx="623" cy="245" r="29" fill="url(#accent)"/>
+  <text x="623" y="255" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="24" font-weight="700">2</text>
+  <text x="671" y="255" fill="#71321D" font-family="'Noto Sans Thai', sans-serif" font-size="31" font-weight="700">แก้ไขใน ppt4Me</text>
+  <rect x="620" y="300" width="360" height="194" rx="16" fill="#F3F3F3" stroke="#DDD5CC" stroke-width="2"/>
+  <rect x="620" y="300" width="360" height="43" rx="16" fill="#9A3A1F"/>
+  <rect x="620" y="327" width="360" height="16" fill="#9A3A1F"/>
+  <circle cx="646" cy="321" r="6" fill="#FFCB2E"/>
+  <circle cx="668" cy="321" r="6" fill="#FFFFFF" opacity=".78"/>
+  <circle cx="690" cy="321" r="6" fill="#FFFFFF" opacity=".48"/>
+  <rect x="640" y="358" width="90" height="115" rx="9" fill="#E9E5DF"/>
+  <rect x="650" y="368" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#B7AAA0"/>
+  <rect x="650" y="418" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#B7AAA0"/>
+  <rect x="749" y="360" width="207" height="112" rx="5" fill="#FFFFFF" stroke="#B7AAA0"/>
+  <rect x="767" y="379" width="96" height="10" rx="5" fill="#9A3A1F"/>
+  <rect x="767" y="400" width="157" height="6" rx="3" fill="#DDD5CC"/>
+  <rect x="767" y="413" width="136" height="6" rx="3" fill="#DDD5CC"/>
+  <rect x="770" y="437" width="23" height="25" rx="3" fill="#F26B1D"/>
+  <rect x="802" y="425" width="23" height="37" rx="3" fill="#9A3A1F"/>
+  <rect x="834" y="414" width="23" height="48" rx="3" fill="#FFCB2E"/>
+  <g font-family="'Noto Sans Thai', sans-serif" font-size="20" fill="#6D6258">
+    <text x="620" y="536">สร้างสไลด์ · จัดรูปแบบ · ตรวจทาน</text>
+    <text x="620" y="569">สำรองฉบับร่างใน IndexedDB ของเว็บ</text>
+  </g>
+
+  <!-- step 3 -->
+  <circle cx="1140" cy="245" r="29" fill="url(#accent)"/>
+  <text x="1140" y="255" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="24" font-weight="700">3</text>
+  <text x="1188" y="255" fill="#71321D" font-family="'Noto Sans Thai', sans-serif" font-size="31" font-weight="700">บันทึกและแชร์</text>
+  <g font-family="'Noto Sans Thai', sans-serif">
+    <rect x="1128" y="300" width="374" height="62" rx="16" fill="#FFF2DA"/>
+    <circle cx="1161" cy="331" r="14" fill="#F26B1D"/>
+    <path d="M1154 331 l6 6 10 -13" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1190" y="339" fill="#71321D" font-size="22" font-weight="700">บันทึก .pptx / .deckcraft</text>
+    <rect x="1128" y="377" width="374" height="62" rx="16" fill="#F8F4EF"/>
+    <circle cx="1161" cy="408" r="14" fill="#9A3A1F"/>
+    <path d="M1154 408 h14 M1161 401 v14" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+    <text x="1190" y="416" fill="#71321D" font-size="22" font-weight="700">ส่งออก PDF / PNG / JPEG</text>
+    <rect x="1128" y="454" width="374" height="62" rx="16" fill="#F8F4EF"/>
+    <circle cx="1161" cy="485" r="14" fill="#FFCB2E"/>
+    <path d="M1154 485 h14 M1161 478 v14" stroke="#71321D" stroke-width="3" stroke-linecap="round"/>
+    <text x="1190" y="493" fill="#71321D" font-size="22" font-weight="700">บันทึกกลับคลาวด์*</text>
+    <text x="1128" y="561" fill="#6D6258" font-size="19">* ต้องมีสิทธิ์แก้ไข; PPT/PPS สร้างสำเนาใหม่</text>
+  </g>
+
+  <rect x="58" y="640" width="1484" height="46" rx="16" fill="#FBE8C5"/>
+  <text x="800" y="670" text-anchor="middle" fill="#733C20" font-family="'Noto Sans Thai', sans-serif" font-size="19" font-weight="600">ใช้เบราว์เซอร์ที่รองรับ WebGPU หรือ WebGL2 · ดาวน์โหลดและพิมพ์ผ่านเบราว์เซอร์</text>
+</svg>

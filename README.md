@@ -1,158 +1,122 @@
 <p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="128" height="128" alt="ไอคอน ppt4Me รูปจอนำเสนอพร้อมกราฟแท่งบนพื้นสีส้ม">
+  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="112" height="112" alt="ไอคอน ppt4Me สีส้มพร้อมภาพจอนำเสนอ">
 </p>
 
-<h1 align="center">ppt4Me (Based on DeckCraft)</h1>
+<h1 align="center">ppt4Me Web App</h1>
 
 <p align="center">
-  <b>โปรแกรมโอเพนซอร์สสำหรับออกแบบสไลด์และนำเสนอ พัฒนาด้วย Rust</b>
-</p>
-
-<p align="center">
-  ออกแบบสไลด์ด้วยธีม เค้าโครง รูปร่าง รูปภาพ ตาราง กราฟ การเปลี่ยนสไลด์ และภาพเคลื่อนไหว
-  เปิดและบันทึกไฟล์ .pptx หรือนำเข้าไฟล์ PowerPoint 97–2003
-  รุ่นที่เผยแพร่ของ fork นี้รองรับเฉพาะเว็บเบราว์เซอร์เท่าน้้น
+  <strong>สร้าง แก้ไข และนำเสนอสไลด์จากเบราว์เซอร์</strong><br>
+  พัฒนาด้วย Rust และ WebAssembly · ไม่ต้องติดตั้งโปรแกรม
 </p>
 
 <p align="center">
-  <img alt="สถานะการพัฒนา อัลฟา" src="https://img.shields.io/badge/status-alpha-f26b1d?style=flat-square">
+  <img alt="สถานะ Alpha" src="https://img.shields.io/badge/status-alpha-f26b1d?style=flat-square">
+  <img alt="Rust และ WebAssembly" src="https://img.shields.io/badge/Rust-WebAssembly-b7410e?style=flat-square&amp;logo=webassembly&amp;logoColor=white">
+  <img alt="เผยแพร่บน GitHub Pages" src="https://img.shields.io/badge/hosted-GitHub%20Pages-222?style=flat-square&amp;logo=githubpages&amp;logoColor=white">
   <img alt="สัญญาอนุญาต MIT หรือ Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square">
-  <img alt="พัฒนาด้วย Rust" src="https://img.shields.io/badge/written%20in-Rust-b7410e?style=flat-square">
-  <br>
-  <a href="https://sonarcloud.io/project/overview?id=storytold_deckcraft"><img alt="ตรวจสอบโค้ด DeckCraft ด้วย SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&amp;logo=sonarqubecloud&amp;logoColor=white"></a>
-  <a href="https://coderabbit.ai"><img alt="ตรวจทาน DeckCraft ด้วย CodeRabbit" src="https://img.shields.io/coderabbit/prs/github/storytold/deckcraft?style=flat-square&amp;label=Reviewed%20by%20CodeRabbit&amp;logo=coderabbit"></a>
 </p>
 
 <p align="center">
-  <a href="https://veevie55.github.io/ppt4me/"><b>เปิด ppt4Me ในเบราว์เซอร์</b></a> ·
-  <a href="https://veevie55.github.io/ppt4me/about.html"><b>เกี่ยวกับแอป</b></a> ·
-  <a href="https://veevie55.github.io/ppt4me/privacy.html"><b>นโยบายความเป็นส่วนตัว</b></a> ·
-  <a href="https://veevie55.github.io/ppt4me/terms.html"><b>ข้อกำหนดการใช้งาน</b></a> ·
-  <a href="docs/google-oauth-setup.md"><b>ตั้งค่า Google OAuth</b></a> ·
-  <a href="https://getartcraft.com/apps/deckcraft">DeckCraft ต้นทาง</a> ·
-  <a href="https://discord.gg/artcraft">ชุมชน ArtCraft</a>
+  <a href="https://veevie55.github.io/ppt4me/"><strong>เปิด ppt4Me</strong></a> ·
+  <a href="https://veevie55.github.io/ppt4me/about.html">เกี่ยวกับ</a> ·
+  <a href="https://veevie55.github.io/ppt4me/privacy.html">ความเป็นส่วนตัว</a> ·
+  <a href="https://veevie55.github.io/ppt4me/terms.html">ข้อกำหนดการใช้งาน</a> ·
+  <a href="docs/cloud-files.md">เชื่อมต่อ Google Drive / OneDrive</a>
 </p>
 
-- [ฟีเจอร์](#what-works-today)
-- [ภาพรวมการทำงาน](#how-ppt4me-works)
-- [เริ่มใช้งาน](#getting-started)
-- [แผนการพัฒนา](#roadmap)
-- [เครื่องมือสร้างสรรค์ของ ArtCraft](#the-crafting-apps)
-- [สัญญาอนุญาตและเครดิต](#license-and-credits)
+![ภาพหน้าจอ ppt4Me Web App จาก GitHub Pages แสดงแถบเครื่องมือ พื้นที่สไลด์ และหน้าตาแอปภาษาไทย](assets/readme/web-app-github-pages.png)
 
-![หน้าต่างตัวแก้ไข ppt4Me บน Linux แสดงแถบเครื่องมือ รายการสไลด์ และสไลด์ตัวอย่าง](assets/readme/editor-sample.jpg)
+<p align="center"><sub>ภาพหน้าจอจากเว็บแอปที่เผยแพร่บน GitHub Pages · อินเทอร์เฟซอาจเปลี่ยนตามรุ่น</sub></p>
 
-*หน้าต่างตัวแก้ไขจาก Linux build ขณะเปิดชุดสไลด์ตัวอย่างในแอป*
+- [เริ่มใช้บนเว็บ](#เริ่มใช้บนเว็บ)
+- [ความสามารถ](#ความสามารถ)
+- [ไฟล์ที่รองรับ](#ไฟล์ที่รองรับ)
+- [เปิดและบันทึกงานนำเสนอจากคลาวด์](#เปิดและบันทึกงานนำเสนอจากคลาวด์)
+- [การทำงานบนเบราว์เซอร์และข้อมูลส่วนตัว](#การทำงานบนเบราว์เซอร์และข้อมูลส่วนตัว)
+- [สร้างเว็บแอปจากซอร์ส](#สร้างเว็บแอปจากซอร์ส)
+- [สัญญาอนุญาตและเครดิต](#สัญญาอนุญาตและเครดิต)
 
-<a name="what-works-today"></a>
+## เริ่มใช้บนเว็บ
 
-## ฟีเจอร์
+เปิด [ppt4Me Web App](https://veevie55.github.io/ppt4me/) แล้วสร้างงานใหม่หรือเปิดไฟล์จากเครื่อง ลากไฟล์มาวางในหน้าต่างแอป หรือเชื่อมบัญชี Google Drive / OneDrive เพื่อเปิดงานนำเสนอออนไลน์
 
-สรุป **12 หมวด** จากโค้ด `0b86f26b` ([ซอร์สอ้างอิง](https://github.com/veevie55/ppt4me/commit/0b86f26b731e8b8103a14aa39d56780c5dd7e6a6)) ณ 2 ธันวาคม 2026 · ระยะ Alpha; รายการนี้เป็นภาพรวม ไม่ใช่การรับรองความเข้ากันได้ทุกกรณี
+เว็บแอปทำงานด้วย WebAssembly และต้องใช้เบราว์เซอร์ที่รองรับ **WebGPU หรือ WebGL2** เว็บไซต์ GitHub Pages ใช้ HTTPS; หากอุปกรณ์ไม่รองรับตัวเรนเดอร์ที่ต้องใช้ แอปจะแจ้งก่อนเริ่มทำงาน
 
-![ppt4Me — ภาพรวม 12 หมวดความสามารถ](assets/readme/ppt4me-features.svg)
+## ความสามารถ
 
-<details>
-<summary><b>ดูรายละเอียดความสามารถทั้ง 12 หมวด</b></summary>
+สรุปความสามารถของเว็บจากโค้ดส่วนแอปและตัวแก้ไขที่ใช้ร่วมกัน ณ **4 ธันวาคม 2026** โดยอ้างอิงการเปลี่ยนแปลงโค้ดล่าสุดใน [`fbd6f67`](https://github.com/veevie55/ppt4me/commit/fbd6f67f4d7e9e137d02ace77c0f1e8b81688c38) เว็บแอปยังอยู่ในระยะ Alpha; การแสดงผลและการรองรับบางส่วนขึ้นกับเนื้อหาในไฟล์และความสามารถของเบราว์เซอร์
 
-| หมวด | ความสามารถ |
+![อินโฟกราฟิกสรุปความสามารถ ppt4Me Web App ทั้งการสร้างสไลด์ แก้ไข นำเสนอ จัดการไฟล์ ส่งออก กู้คืน และเชื่อมต่อคลาวด์](assets/readme/web-features.svg)
+
+| หมวด | สิ่งที่ทำได้บนเว็บ |
 |---|---|
-| **โครงสร้างสไลด์** | แม่แบบ เค้าโครงพร้อม placeholder และการสืบทอดสไตล์ ชุดสี/ฟอนต์ Slide Master, Notes/Handout Master หมวดสไลด์ บันทึกย่อ หัว/ท้ายกระดาษ และขนาดกำหนดเอง |
-| **ออกแบบและจัดวาง** | เปลี่ยนธีม พื้นหลัง Design Ideas ออฟไลน์ จัดแนว กระจาย กลุ่ม จัดลำดับชั้น เลือกวัตถุ และเส้นช่วยจัดวาง |
-| **วาดและปรับรูปร่าง** | รูปร่างสำเร็จ เส้นเชื่อม วาดอิสระ แก้จุด รวม/ตัด/แยก ลวดลาย ไล่สี เส้นประ เงา แสงเรือง ขอบนุ่ม ภาพสะท้อน และแก้ค่ารูปร่าง 3-D ที่รองรับ |
-| **ข้อความและภาษาไทย** | ข้อความและฟิลด์ ลิงก์ รายการหัวข้อย่อย/เลข คอลัมน์ จัดย่อหน้า ปรับขนาดอัตโนมัติ ข้อความแนวตั้ง ค้นหาและแทนที่ UI ภาษาไทย ฟอนต์สำรองและการจัดกระจายแบบไทย |
-| **รูปภาพและสื่อ** | แทรกภาพ ครอบตัด ปรับสี สไตล์/เอฟเฟกต์ บีบอัดภาพ แทรก/เล่นเสียงและวิดีโอที่รองรับ (ขึ้นกับตัวเล่นและแพลตฟอร์ม); ตั้งค่าการเล่นและตัดช่วง |
-| **ตาราง กราฟ SmartArt** | สร้าง/แก้ไขตารางและสไตล์ แผนภูมิและ SmartArt เบื้องต้น แทรกองค์ประกอบข้อมูลตามที่โมเดลรองรับ |
-| **นำเสนอและภาพเคลื่อนไหว** | แสดงสไลด์เต็มจอ Presenter View ปากกา ซ้อมจับเวลา เล่นสื่อ การเปลี่ยนสไลด์รวม Morph และ animation เข้า เน้น ออก เคลื่อนตามเส้นทางหรือทีละย่อหน้า |
-| **ตรวจทานและกู้คืน** | ความคิดเห็น ตอบกลับ resolve ตรวจคำสะกดตามพจนานุกรม ตรวจ accessibility ประวัติ Undo/Redo กู้คืนเอกสารที่ยังไม่บันทึก เปิดสำเนาซ่อมเมื่อพบข้อมูลเสียหายโดยไม่ทับต้นฉบับ |
-| **ไฟล์งานนำเสนอ** | เปิด/บันทึก .deckcraft และ OOXML .pptx/.pptm/.ppsx/.ppsm/.potx/.potm; นำเข้า PowerPoint 97–2003 .ppt/.pot/.pps เป็นไฟล์ใหม่; รองรับโครงร่างข้อความ/RTF ตามตัวอ่านและเขียน; ไม่รองรับเปิดไฟล์นำเสนอที่เข้ารหัสรหัสผ่าน และไม่กล่าวอ้างการรัน VBA |
-| **ส่งออกและพิมพ์** | ส่งออก PDF มี text layer แบบสไลด์ บันทึกย่อ หรือเอกสารประกอบ; เลือกช่วง/กระดาษ; PNG JPEG GIF เคลื่อนไหว โครงร่างข้อความ และ RTF ตามชนิดที่รองรับ |
-| **งานนำเสนอบนคลาวด์** | บนเดสก์ท็อปและเว็บเรียกดูไฟล์ PowerPoint ใน 100 รายการแรกของโฟลเดอร์ราก Google Drive หรือ OneDrive และเปิดผ่านลิงก์แชร์เดิมได้; Google Slides และ PowerPoint ที่รองรับบันทึกกลับได้เมื่อบัญชีมีสิทธิ์; PPT/PPS สร้าง PPTX/PPSX ใหม่และเก็บต้นฉบับไว้; ตั้ง OAuth ใน Preferences |
-| **ระบบอัตโนมัติและเว็บ** | คำสั่งรหัสเดียวผ่านเอนจิน CLI, JSON control, MCP stdio และการเชื่อมแอปด้วย token; จำกัด read/write roots; เว็บ WebAssembly ใช้ WebGPU หรือ WebGL2; รุ่นที่เผยแพร่ของ fork นี้ Linux และเว็บ |
+| **สร้างโครงงานนำเสนอ** | เริ่มจากธีมและเทมเพลต เลือกเค้าโครงและ placeholder แก้ Slide Master, Notes Master และ Handout Master จัดหมวดสไลด์ เพิ่มบันทึกย่อ ตั้งขนาดสไลด์และองค์ประกอบหัว/ท้ายกระดาษ |
+| **ออกแบบและจัดวาง** | เปลี่ยนธีม สี และฟอนต์ ปรับพื้นหลัง ใช้ Design Ideas แบบออฟไลน์ จัดแนวและกระจายวัตถุ จัดกลุ่ม เปลี่ยนลำดับชั้น ใช้เส้นช่วยจัดวาง และเลือกวัตถุหลายชิ้น |
+| **ข้อความและรูปร่าง** | เพิ่มข้อความและฟิลด์ ลิงก์ หัวข้อย่อย/เลข และคอลัมน์ จัดย่อหน้าและทิศทางข้อความ ปรับขนาดอัตโนมัติ ค้นหา/แทนที่ ใช้ UI ภาษาไทย วาดรูปร่าง เส้นเชื่อม และเส้นอิสระ แก้จุดและปรับสี เส้น ไล่สี ลวดลาย เงา แสงเรือง และเอฟเฟกต์ที่โมเดลรองรับ |
+| **รูปภาพและสื่อ** | แทรกและครอบตัดรูปภาพ ปรับสีและเอฟเฟกต์ บีบอัดภาพ เพิ่มตาราง แผนภูมิ และ SmartArt ตามข้อมูลที่รองรับ แทรกและตั้งค่าการเล่นเสียงหรือวิดีโอที่เบราว์เซอร์เปิดได้ |
+| **นำเสนอและภาพเคลื่อนไหว** | เล่นสไลด์แบบเต็มจอ ใช้ Presenter View ปากกานำเสนอ และตัวจับเวลาซ้อม ตั้ง transition รวม Morph และ animation เข้า เน้น ออก เคลื่อนตามเส้นทาง หรือแสดงข้อความทีละย่อหน้า |
+| **ตรวจทานและกู้คืน** | เพิ่ม/ตอบกลับ/แก้ไขสถานะความคิดเห็น ตรวจคำสะกดและการเข้าถึง ใช้ Undo/Redo และเปิด กู้คืน ดาวน์โหลด หรือลบฉบับร่างสำรองที่เว็บบันทึกไว้ในเบราว์เซอร์ |
+| **จัดการงานนำเสนอ** | เปิดหลายงานในเซสชัน ตรวจข้อมูลและคุณสมบัติเอกสาร เช่น ผู้สร้าง หัวเรื่อง คำสำคัญ จำนวนสไลด์ และสไลด์ที่ซ่อน เปิดเอกสารที่เสียหายเป็นสำเนาที่ซ่อมได้โดยไม่ทับต้นฉบับ |
+| **ส่งออกและพิมพ์** | ส่งออก PDF แบบสไลด์ บันทึกย่อ หรือเอกสารประกอบ เลือกช่วงสไลด์และรูปแบบกระดาษ ส่งออก PNG/JPEG ของสไลด์ปัจจุบันหรือทุกสไลด์ และส่งออกโครงร่างเป็น TXT/RTF |
+| **ทำงานกับคลาวด์** | ลงชื่อเข้าใช้ Google Drive หรือ OneDrive เพื่อเรียกดูไฟล์ PowerPoint ใน 100 รายการแรกของโฟลเดอร์ราก เปิดลิงก์แชร์ และบันทึกกลับไฟล์ที่รองรับเมื่อบัญชีมีสิทธิ์แก้ไข |
 
-</details>
+### ดูตัวอย่างสไลด์
 
-[ทะเบียนคำสั่งในซอร์ส](crates/engine/src/cmd.rs) · [ระบบอัตโนมัติ](#agents-cli-and-mcp)
+![ตัวอย่างสไลด์สี่หน้าในงานนำเสนอที่สร้างด้วย ppt4Me](assets/readme/sample-slides.jpg)
 
-การเรียกดูและเปิดไฟล์ในบัญชีใช้ OAuth; Google Slides และไฟล์ PowerPoint ที่รองรับบันทึกกลับรายการเดิมได้เมื่อบัญชีมีสิทธิ์แก้ไข ส่วน `.ppt` และ `.pps` จะสร้าง `.pptx` และ `.ppsx` ใหม่ในโฟลเดอร์เดียวกัน ลิงก์แชร์เดิมยังเปิดได้ และบันทึกกลับได้เมื่อสิทธิ์ของลิงก์อนุญาต เว็บแสดงไฟล์ 100 รายการแรกในโฟลเดอร์ราก; ใช้ลิงก์แชร์สำหรับตำแหน่งอื่น GitHub Pages อ่านค่าเริ่มต้นจาก repository variables `PPT4ME_GOOGLE_OAUTH_CLIENT_ID` และ `PPT4ME_MICROSOFT_OAUTH_CLIENT_ID`; build แบบอื่นไม่ฝัง client ID เหล่านี้ ดู [วิธีตั้งค่าและข้อจำกัดของไฟล์คลาวด์](docs/cloud-files.md)
+*ตัวอย่างบางส่วนจากชุดสไลด์ 8 หน้า ซึ่งเรนเดอร์เป็นภาพด้วย DeckCraft*
 
-![สไลด์ตัวอย่างสี่หน้าที่เรนเดอร์จาก ppt4Me แสดงตัวอย่างการจัดหน้าและองค์ประกอบสไลด์](assets/readme/sample-slides.jpg)
+## ไฟล์ที่รองรับ
 
-*ส่วนหนึ่งจากชุดตัวอย่าง 8 สไลด์ที่เรนเดอร์เป็น PNG ด้วย `deckcraft-cli render --sample --all --scale 1`*
+| การใช้งาน | รูปแบบ |
+|---|---|
+| **เปิดและบันทึกงานนำเสนอ** | `.deckcraft`, `.pptx` |
+| **เปิด/นำเข้า PowerPoint รุ่นใหม่** | `.pptm`, `.potx`, `.potm`, `.ppsx`, `.ppsm` รวมถึง `.pptx` |
+| **นำเข้า PowerPoint 97–2003** | `.ppt`, `.pot`, `.pps` — เมื่อบันทึกกลับจะสร้างไฟล์ `.pptx` หรือ `.ppsx` ใหม่ |
+| **นำเข้าโครงร่างเป็นสไลด์** | `.txt`, `.md`, `.rtf` |
+| **ส่งออก** | `.pdf`, `.png`, `.jpg`/`.jpeg`, `.txt`, `.rtf` |
+| **สื่อที่แทรกได้** | ภาพ PNG/JPG/JPEG/GIF/WebP/BMP/TIFF; เสียงและวิดีโอหลายรูปแบบตามตัวกรองไฟล์และเบราว์เซอร์ |
 
-<a name="how-ppt4me-works"></a>
+เว็บแอปบันทึกงานนำเสนอเป็น `.pptx` หรือ `.deckcraft`; นามสกุลเปิดได้ไม่ได้หมายความว่าจะบันทึกกลับเป็นนามสกุลเดิมทั้งหมด ไฟล์ที่ป้องกันด้วยรหัสผ่านยังเปิดไม่ได้ และแอปไม่รัน VBA macro เนื้อหาเสียง/วิดีโออาจเล่นต่างกันตามเบราว์เซอร์ ตัวถอดรหัส และชนิดไฟล์
 
-## ภาพรวมการทำงาน
+## เปิดและบันทึกงานนำเสนอจากคลาวด์
 
-![แผนภาพการทำงานของ ppt4Me ตั้งแต่แอปเดสก์ท็อป เว็บ CLI และ MCP เปิดไฟล์จากเครื่องหรือลิงก์แชร์ จนถึงแก้ไข เรนเดอร์ ส่งออก หรือบันทึกกลับไปยังคลาวด์เมื่อมีสิทธิ์](assets/readme/workflow-th.svg)
+เลือก **File › Open › Google Drive or OneDrive** แล้วเรียกดูบัญชี หรือวางลิงก์แชร์ของไฟล์ที่ต้องการ ไฟล์ส่วนตัวต้องลงชื่อเข้าใช้ด้วย OAuth; การตั้งค่า client ID เป็นตัวเลือกสำหรับการใช้งานคลาวด์ และไม่ต้องใช้กับไฟล์ในเครื่อง
 
-1. เดสก์ท็อปและเว็บใช้ตัวแก้ไข egui ร่วมกัน ส่วน CLI และ MCP เรียกใช้คำสั่งที่มีรหัสเดียวกันผ่านเอนจิน [เดสก์ท็อป](apps/deckcraft) · [เว็บ](apps/deckcraft-web) · [ตัวแก้ไข](crates/ui-egui) · [CLI](apps/deckcraft-cli) · [MCP](crates/mcp)
-2. เมื่อเปิดไฟล์ เอนจินตรวจชนิดไฟล์และแปลงข้อมูลเป็นโมเดล `Presentation` ในหน่วยความจำ ตัวจัดการ `Session` ประมวลผลคำสั่งและเก็บประวัติการแก้ไข [เอนจิน](crates/engine/src/lib.rs) · [คำสั่งไฟล์](crates/engine/src/cmd/file.rs) · [โมเดลเอกสาร](crates/model)
-3. โมเดลเดียวกันใช้สร้างภาพบนหน้าจอ เล่นการเปลี่ยนสไลด์หรือภาพเคลื่อนไหว และบันทึกหรือส่งออกตามรูปแบบที่เลือก [เรนเดอร์](crates/render) · [ภาพเคลื่อนไหว](crates/anim) · [PDF](crates/pdf)
+- Google Drive และ OneDrive แสดงไฟล์ PowerPoint สูงสุด 100 รายการแรกในโฟลเดอร์ราก ใช้ลิงก์แชร์สำหรับไฟล์ในโฟลเดอร์อื่นหรือไฟล์ที่แชร์จากบัญชีอื่น
+- Google Slides และไฟล์ PowerPoint ที่รองรับบันทึกกลับรายการเดิมได้เมื่อบัญชีมีสิทธิ์แก้ไข
+- `.ppt` และ `.pps` จะสร้าง `.pptx` และ `.ppsx` ฉบับใหม่ในโฟลเดอร์เดียวกัน โดยเก็บต้นฉบับไว้
+- GitHub Pages อ่านค่า OAuth client ID เริ่มต้นจาก repository variables `PPT4ME_GOOGLE_OAUTH_CLIENT_ID` และ `PPT4ME_MICROSOFT_OAUTH_CLIENT_ID`; ตัวแปรเหล่านี้เป็น public client ID และห้ามใส่ client secret ในเว็บแอป
 
-เว็บคอมไพล์เป็น WebAssembly และแสดงผลด้วย WebGPU หรือ WebGL2 [คู่มือโฮสต์เว็บ](packaging/web/README.md)
+อ่าน [คู่มือตั้งค่า Google และ Microsoft OAuth รวมถึงสิทธิ์และข้อจำกัด](docs/cloud-files.md) และ [คู่มือตั้งค่า Google OAuth สำหรับ GitHub Pages](docs/google-oauth-setup.md)
 
-<a name="getting-started"></a>
+![แผนภาพการทำงานของ ppt4Me Web App ตั้งแต่เปิดไฟล์ในเครื่องหรือคลาวด์ ไปจนถึงแก้ไข กู้คืน และบันทึกหรือส่งออก](assets/readme/web-workflow.svg)
 
-## เริ่มใช้งาน
+## การทำงานบนเบราว์เซอร์และข้อมูลส่วนตัว
 
-เปิดเว็บแอปได้ทันทีจากลิงก์ด้านบน หรือใช้ Rust 1.95 ขึ้นไปเพื่อ build และเรนเดอร์สไลด์ตัวอย่างจากซอร์ส
+- เว็บแอปเป็นเว็บไซต์สแตติกบน GitHub Pages ไม่มีเซิร์ฟเวอร์แอปของ ppt4Me สำหรับรับไฟล์งานนำเสนอ
+- การเปิดไฟล์ในเครื่องและการดาวน์โหลดไฟล์ที่บันทึก/ส่งออกใช้ความสามารถของเบราว์เซอร์ เมื่อลงชื่อเข้าใช้คลาวด์ แอปเรียก Google หรือ Microsoft โดยตรงตามสิทธิ์ OAuth ที่ผู้ใช้อนุญาต
+- ฉบับร่างกู้คืนอัตโนมัติเก็บใน **IndexedDB ของเบราว์เซอร์เครื่องนั้น** ใช้เมนูฉบับร่างเพื่อเปิด ดาวน์โหลด หรือลบสำเนาได้ การล้างข้อมูลเว็บไซต์ในเบราว์เซอร์อาจลบฉบับร่างดังกล่าว
+- ภาษาอินเทอร์เฟซและฟอนต์เริ่มต้นของงานใหม่เก็บใน `localStorage` ของเบราว์เซอร์ ส่วนไฟล์งานกู้คืนเก็บแยกใน IndexedDB
+- เมื่อไฟล์นำเสนอใช้ฟอนต์ที่ไม่มีในแอป เว็บอาจค้นหาฟอนต์จาก Google Fonts ผ่าน GitHub API โดยส่งชื่อฟอนต์เพื่อค้นหา ไม่ได้ส่งไฟล์นำเสนอ; ฟอนต์ที่ดาวน์โหลดอยู่ในหน่วยความจำของแท็บและใช้ฟอนต์ทดแทนหากหาไม่พบ
+- โค้ดเว็บใช้ WebAssembly; การเรนเดอร์ใช้ WebGPU เมื่อมี หรือ WebGL2 เป็นทางเลือก และบันทึก/ส่งออกไฟล์ผ่าน browser download
+
+## สร้างเว็บแอปจากซอร์ส
+
+ดูวิธี build และโฮสต์เว็บแอปที่ [คู่มือ Web packaging](packaging/web/README.md) หรือเริ่ม build จากโฟลเดอร์หลักของ repository ด้วยสคริปต์เดียวกับ GitHub Pages:
 
 ```sh
-git clone https://github.com/veevie55/ppt4me.git
-cd ppt4me
-cargo run --locked --release -p deckcraft-cli -- render --sample --all --scale 1 out/
+bash tools/build_web_app.sh
 ```
 
-สั่งเปิดตัวแก้ไขพร้อมชุดสไลด์ตัวอย่างจากเทอร์มินัลในเซสชันกราฟิก
+สคริปต์จะเตรียมฐานข้อมูลฟอนต์ที่ตรึงเวอร์ชันไว้และสร้างเว็บ build สำหรับโฮสต์แบบสแตติก
 
-```sh
-cargo run --locked -p deckcraft -- --sample
-```
+### ฝังในเว็บไซต์หรือกำหนดการเริ่มต้น
 
-<a name="roadmap"></a>
-
-## แผนการพัฒนา
-
-DeckCraft ต้นทางยังอยู่ในระยะ **อัลฟา** ตัวเลขจากเอกสารต้นทาง (84% ของฟีเจอร์ที่ติดตาม, 92% ของฟีเจอร์หลักที่วัดผลแล้ว และความพร้อมใช้งานประมาณ 55%) เป็นข้อมูลอ้างอิงจาก upstream ไม่ใช่ผลทดสอบใหม่ของ fork นี้
-
-<a name="the-crafting-apps"></a>
-
-## เครื่องมือสร้างสรรค์ของ ArtCraft
-
-DeckCraft เป็นหนึ่งในเครื่องมือสร้างสรรค์โอเพนซอร์สที่ทีม ArtCraft พัฒนาด้วย Rust แต่ละโปรแกรมใช้งานได้แยกกัน [รวมแอป ArtCraft](https://getartcraft.com/apps)
-
-| แอป | ใช้ทำอะไร | โค้ด | เว็บไซต์ |
-|---|---|---|---|
-| PhotoCraft | แก้ไขรูปภาพด้วยเลเยอร์ มาสก์ ข้อความ และไฟล์ PSD | [GitHub](https://github.com/storytold/photocraft) | [เว็บไซต์](https://getartcraft.com/apps/photocraft) |
-| VectorCraft | วาดภาพประกอบเวกเตอร์ | [GitHub](https://github.com/storytold/vectorcraft) | [เว็บไซต์](https://getartcraft.com/apps/vectorcraft) |
-| FilmCraft | ตัดต่อวิดีโอ ปรับสี และจัดการเสียง | [GitHub](https://github.com/storytold/filmcraft) | [เว็บไซต์](https://getartcraft.com/apps/filmcraft) |
-| LightCraft | จัดคลังรูปภาพและประมวลผลไฟล์ RAW | [GitHub](https://github.com/storytold/lightcraft) | [เว็บไซต์](https://getartcraft.com/apps/lightcraft) |
-| PdfCraft | อ่าน จัดระเบียบ และปกป้องไฟล์ PDF | [GitHub](https://github.com/storytold/pdfcraft) | [เว็บไซต์](https://getartcraft.com/apps/pdfcraft) |
-| EffectCraft | สร้างโมชั่นกราฟิกและเอฟเฟกต์ภาพ | [GitHub](https://github.com/storytold/effectcraft) | [เว็บไซต์](https://getartcraft.com/apps/effectcraft) |
-| DesignCraft | จัดหน้าและเตรียมงานสิ่งพิมพ์ | [GitHub](https://github.com/storytold/designcraft) | [เว็บไซต์](https://getartcraft.com/apps/designcraft) |
-| FigCraft | ออกแบบหน้าจอและต้นแบบ | [GitHub](https://github.com/storytold/figcraft) | [เว็บไซต์](https://getartcraft.com/apps/figcraft) |
-| WordCraft | จัดทำเอกสารและประมวลผลคำ | [GitHub](https://github.com/storytold/wordcraft) | [เว็บไซต์](https://getartcraft.com/apps/wordcraft) |
-| SoundCraft | บันทึกและแก้ไขเสียง | [GitHub](https://github.com/storytold/soundcraft) | [เว็บไซต์](https://getartcraft.com/apps/soundcraft) |
-| DeckCraft | สร้างสไลด์และงานนำเสนอ | [GitHub](https://github.com/storytold/deckcraft) | [เว็บไซต์](https://getartcraft.com/apps/deckcraft) |
-| CADCraft | ออกแบบโดยใช้คอมพิวเตอร์ช่วย | [GitHub](https://github.com/storytold/cadcraft) | [เว็บไซต์](https://getartcraft.com/apps/cadcraft) |
-| GridCraft | ทำงานกับสเปรดชีตและข้อมูล | [GitHub](https://github.com/storytold/gridcraft) | [เว็บไซต์](https://getartcraft.com/apps/gridcraft) |
-| TextureCraft | ระบายพื้นผิว 3 มิติ | [GitHub](https://github.com/storytold/texturecraft) | [เว็บไซต์](https://getartcraft.com/apps/texturecraft) |
-| Craft Anything | ศึกษาการทำงานของซอฟต์แวร์และสร้างเครื่องมือของตนเอง | [GitHub](https://github.com/storytold/craft-anything) | [เว็บไซต์](https://getartcraft.com/apps/craft-anything) |
-| SolidCraft | ออกแบบ CAD 3 มิติแบบพาราเมตริก โดยชุมชน Tangency Labs | [GitHub](https://github.com/tangency-labs/solidcraft) | |
-
-ArtCraft ยังมีสตูดิโอสร้างภาพและวิดีโอด้วย AI สำหรับศิลปิน ชุมชน Discord เปิดให้ผู้ที่ทำงานสร้างสรรค์ทุกแขนงแชร์งาน ถามคำถาม แจ้งปัญหา และเสนอฟีเจอร์ [สตูดิโอ ArtCraft](https://getartcraft.com/) · [Discord](https://discord.gg/artcraft)
-
-<a name="license-and-credits"></a>
+เว็บแอปรองรับการฝังใน iframe จากหน้าเว็บ **same-origin** ด้วย `?host=parent` เพื่อให้หน้าโฮสต์ส่งไฟล์เข้าและรับไฟล์ที่บันทึกกลับได้โดยไม่ต้องดาวน์โหลดผ่านเบราว์เซอร์ เว็บแอปมี URL flags สำหรับบังคับ WebGL2 (`?webgl`), เริ่มแสดงสไลด์ (`?show`), เปิดฉบับร่าง (`?draft=…`) หรือเปิดลิงก์คลาวด์ (`?open=…`) ดูรายละเอียด message bridge และข้อกำหนด iframe ที่ [คู่มือ Web packaging](packaging/web/README.md)
 
 ## สัญญาอนุญาตและเครดิต
 
-DeckCraft ใช้สัญญาอนุญาตแบบคู่ ผู้ใช้เลือก [MIT](LICENSE-MIT) หรือ [Apache-2.0](LICENSE-APACHE) ได้ ลิขสิทธิ์ © 2026 ทีม ArtCraft และผู้ร่วมพัฒนา DeckCraft รายการประกาศที่ต้องเก็บไว้ระบุใน [NOTICE](NOTICE)
+DeckCraft ใช้สัญญาอนุญาตแบบคู่ เลือกใช้ [MIT](LICENSE-MIT) หรือ [Apache-2.0](LICENSE-APACHE) ได้ ลิขสิทธิ์ © 2026 ทีม ArtCraft และผู้ร่วมพัฒนา DeckCraft; ดูประกาศที่ต้องเก็บไว้ใน [NOTICE](NOTICE)
 
-ฟอนต์ ไอคอน รูปภาพ และทรัพยากรที่รวมมากับโปรแกรมมีสัญญาอนุญาตของตนเอง ธีม เค้าโครง รูปร่าง ไอคอน และสไลด์ตัวอย่างของ DeckCraft เป็นงานที่สร้างขึ้นสำหรับโครงการ รวมถึงส่วนที่สร้างจากโค้ด
-
-ชื่อ เครื่องหมายคำ และโลโก้ ArtCraft เป็นเครื่องหมายการค้าของทีม ArtCraft และอยู่นอกขอบเขตสัญญาอนุญาตของโค้ด ใช้ได้ในรูปเดิมในบริบทของ repo และ DeckCraft ต้นทางเท่านั้น โครงการ fork และฉบับดัดแปลงต้องนำเครื่องหมายเหล่านั้นออก
-
-<p align="center">
-  <sub>พัฒนาโดยทีมและชุมชน <a href="https://getartcraft.com/">ArtCraft</a></sub>
-</p>
+ชื่อและเครื่องหมายการค้า ArtCraft เป็นของทีม ArtCraft แยกจากสัญญาอนุญาตของโค้ด

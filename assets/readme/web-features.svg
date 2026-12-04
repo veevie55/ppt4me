@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1360" role="img" aria-labelledby="title desc">
+  <title id="title">ppt4Me Web App — ภาพรวมความสามารถ</title>
+  <desc id="desc">อินโฟกราฟิกแปดหมวด: โครงสไลด์, ออกแบบ, ข้อความและสื่อ, นำเสนอ, ตรวจทานและกู้คืน, จัดการไฟล์, ส่งออก, และคลาวด์</desc>
+  <defs>
+    <linearGradient id="header" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#9A3A1F"/>
+      <stop offset="1" stop-color="#F26B1D"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#5C321E" flood-opacity=".10"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1360" rx="36" fill="#F7F4EE"/>
+  <rect x="32" y="32" width="1536" height="230" rx="30" fill="url(#header)"/>
+  <circle cx="1450" cy="89" r="76" fill="#FFCB2E" opacity=".95"/>
+  <circle cx="1504" cy="211" r="39" fill="#FFF5D8" opacity=".38"/>
+  <rect x="82" y="72" width="250" height="45" rx="22" fill="#FFF4DA" opacity=".18"/>
+  <text x="207" y="102" text-anchor="middle" fill="#FFF7E8" font-family="Inter, 'Noto Sans Thai', sans-serif" font-size="22" font-weight="700" letter-spacing="2">ppt4Me · WEB APP</text>
+  <text x="82" y="180" fill="#FFFFFF" font-family="'Noto Sans Thai', sans-serif" font-size="51" font-weight="700">ทำสไลด์ ตั้งแต่เริ่มต้นจนพร้อมนำเสนอ</text>
+  <text x="84" y="222" fill="#FFF0DC" font-family="'Noto Sans Thai', sans-serif" font-size="24">ความสามารถของตัวแก้ไขบนเว็บ · Rust + WebAssembly · 4 ธันวาคม 2026</text>
+
+  <!-- row 1 -->
+  <g filter="url(#shadow)">
+    <rect x="56" y="296" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="816" y="296" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="56" y="538" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="816" y="538" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="56" y="780" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="816" y="780" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="56" y="1022" width="728" height="218" rx="24" fill="#FFFFFF"/>
+    <rect x="816" y="1022" width="728" height="218" rx="24" fill="#FFFFFF"/>
+  </g>
+  <g font-family="'Noto Sans Thai', sans-serif">
+    <g>
+      <circle cx="110" cy="352" r="29" fill="#9A3A1F"/><text x="110" y="361" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">01</text>
+      <text x="156" y="361" fill="#71321D" font-size="30" font-weight="700">วางโครงสไลด์</text>
+      <text x="92" y="414" fill="#414141" font-size="22">เทมเพลต · เค้าโครง · placeholder · Slide Master</text>
+      <text x="92" y="454" fill="#414141" font-size="22">หมวดสไลด์ · บันทึกย่อ · ขนาด · หัว/ท้ายกระดาษ</text>
+    </g>
+    <g>
+      <circle cx="870" cy="352" r="29" fill="#F26B1D"/><text x="870" y="361" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">02</text>
+      <text x="916" y="361" fill="#71321D" font-size="30" font-weight="700">ออกแบบและจัดวาง</text>
+      <text x="852" y="414" fill="#414141" font-size="22">ธีมสี/ฟอนต์ · พื้นหลัง · Design Ideas แบบออฟไลน์</text>
+      <text x="852" y="454" fill="#414141" font-size="22">จัดแนว · กระจาย · กลุ่ม · ลำดับชั้น · เส้นช่วย</text>
+    </g>
+    <g>
+      <circle cx="110" cy="594" r="29" fill="#F26B1D"/><text x="110" y="603" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">03</text>
+      <text x="156" y="603" fill="#71321D" font-size="30" font-weight="700">ข้อความ รูปร่าง และสื่อ</text>
+      <text x="92" y="656" fill="#414141" font-size="22">ข้อความไทย · ลิงก์ · ค้นหา/แทนที่ · รูปร่าง · วาดอิสระ</text>
+      <text x="92" y="696" fill="#414141" font-size="22">ภาพ · ตาราง · กราฟ · SmartArt · เสียง/วิดีโอ*</text>
+    </g>
+    <g>
+      <circle cx="870" cy="594" r="29" fill="#9A3A1F"/><text x="870" y="603" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">04</text>
+      <text x="916" y="603" fill="#71321D" font-size="30" font-weight="700">นำเสนอและเคลื่อนไหว</text>
+      <text x="852" y="656" fill="#414141" font-size="22">เต็มจอ · Presenter View · ปากกา · ตัวจับเวลาซ้อม</text>
+      <text x="852" y="696" fill="#414141" font-size="22">Transitions รวม Morph · animations · เล่นสื่อ*</text>
+    </g>
+    <g>
+      <circle cx="110" cy="836" r="29" fill="#9A3A1F"/><text x="110" y="845" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">05</text>
+      <text x="156" y="845" fill="#71321D" font-size="30" font-weight="700">ตรวจทานและกู้คืน</text>
+      <text x="92" y="898" fill="#414141" font-size="22">ความคิดเห็น · ตรวจคำสะกด · ตรวจการเข้าถึง</text>
+      <text x="92" y="938" fill="#414141" font-size="22">Undo/Redo · ฉบับร่างในเบราว์เซอร์ · กู้คืนไฟล์</text>
+    </g>
+    <g>
+      <circle cx="870" cy="836" r="29" fill="#F26B1D"/><text x="870" y="845" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">06</text>
+      <text x="916" y="845" fill="#71321D" font-size="30" font-weight="700">เปิดและบันทึกไฟล์</text>
+      <text x="852" y="898" fill="#414141" font-size="22">เปิด PowerPoint รุ่นใหม่/เก่า และโครงร่างข้อความ</text>
+      <text x="852" y="938" fill="#414141" font-size="22">บันทึก .pptx หรือ .deckcraft · PPT/PPS สร้างสำเนาใหม่</text>
+    </g>
+    <g>
+      <circle cx="110" cy="1078" r="29" fill="#F26B1D"/><text x="110" y="1087" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">07</text>
+      <text x="156" y="1087" fill="#71321D" font-size="30" font-weight="700">ส่งออกและพิมพ์</text>
+      <text x="92" y="1140" fill="#414141" font-size="22">PDF · บันทึกย่อ · เอกสารประกอบ · เลือกช่วงสไลด์</text>
+      <text x="92" y="1180" fill="#414141" font-size="22">PNG/JPEG สไลด์ปัจจุบันหรือทุกหน้า · TXT/RTF</text>
+    </g>
+    <g>
+      <circle cx="870" cy="1078" r="29" fill="#9A3A1F"/><text x="870" y="1087" fill="#FFF" text-anchor="middle" font-size="22" font-weight="700">08</text>
+      <text x="916" y="1087" fill="#71321D" font-size="30" font-weight="700">Google Drive และ OneDrive</text>
+      <text x="852" y="1140" fill="#414141" font-size="22">OAuth · ดู 100 ไฟล์แรก · เปิดลิงก์แชร์</text>
+      <text x="852" y="1180" fill="#414141" font-size="22">บันทึกกลับเมื่อบัญชีมีสิทธิ์แก้ไข</text>
+    </g>
+  </g>
+  <rect x="56" y="1272" width="1488" height="54" rx="18" fill="#FFF0D0"/>
+  <text x="800" y="1307" text-anchor="middle" fill="#733C20" font-family="'Noto Sans Thai', sans-serif" font-size="20" font-weight="600">* การเล่นสื่อขึ้นกับเบราว์เซอร์ · การเรนเดอร์ใช้ WebGPU หรือ WebGL2 · ฟีเจอร์บางส่วนขึ้นกับข้อมูลในไฟล์</text>
+</svg>
