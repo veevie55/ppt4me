@@ -8,15 +8,17 @@ The browser app is hosted at https://veevie55.github.io/ppt4me/. The web build i
 | --- | --- |
 | App name | ppt4Me |
 | User support email | envoccbr@gmail.com |
-| Application home page | https://veevie55.github.io/ppt4me/ |
+| Application home page | https://veevie55.github.io/ppt4me/about.html |
 | Application privacy policy link | https://veevie55.github.io/ppt4me/privacy.html |
 | Application terms of service link | https://veevie55.github.io/ppt4me/terms.html |
-| Authorized domain | veevie55.github.io |
+| Authorized domain | `veevie55.github.io` only if Google accepts it as verified; otherwise use a custom domain you control |
 | App logo | [Download the 512 × 512 PNG](https://raw.githubusercontent.com/veevie55/ppt4me/main/assets/app-icon/hicolor/512x512/apps/ai.storyteller.deckcraft.png) |
 
-Enter the authorized domain only after Google Search Console confirms ownership for the same Google account. Use the host name only, without https:// or a path. Use a developer contact email that the project owner monitors.
+Use a developer contact email that the project owner monitors. Google requires the same Google account to own or edit the Cloud project and the Search Console property. The About page is the better homepage because it describes the app and visibly links to its privacy policy and terms; the root URL is the WebAssembly app canvas.
 
-Use the application root as the home page so it exactly matches the Search Console property. The About page is supplementary; Google previously rejected it because that specific URL was not registered to the owner.
+The previous branding attempt flagged `/about.html` as unregistered. Verify the Search Console URL-prefix property `https://veevie55.github.io/ppt4me/` with the supplied HTML file or meta tag using the Cloud project owner/editor account; that property covers URLs under the prefix, including `/about.html`. Keep the proof file in the site and wait the 24 hours requested by Google before resubmitting branding.
+
+Google's separate Authorized Domains check may require a DNS-verified Domain property. GitHub Pages currently has no custom domain configured for this repository, so `github.io` may not be verifiable as a domain you control. If Google rejects it, use a custom domain whose DNS you control, point it to GitHub Pages, and update the OAuth homepage, privacy/terms URLs, authorized domain, and OAuth client origin to that domain.
 
 The logo file is a 512 × 512 PNG (19,916 bytes), so it fits the branding page's square-image and 1 MB upload limits.
 
@@ -27,7 +29,7 @@ The supplied verification methods target https://veevie55.github.io/ppt4me/:
 - The Google verification meta tag is in apps/deckcraft-web/index.html.
 - The supplied google923cdbf43cd17f7a.html file is copied to the deployed site root.
 
-After the updated site is deployed, open the same Search Console property and select **Verify**. Keep the verification file in the site so ownership remains verified. Once ownership is confirmed, wait 24 hours before requesting branding re-verification, as Google requests.
+After the updated site is deployed, open the Search Console property for the exact URL prefix above and select **Verify**. Keep the verification file in the site so ownership remains verified. Once ownership is confirmed, wait 24 hours before requesting branding re-verification, as Google requests.
 
 ## OAuth access and publishing
 
