@@ -7,7 +7,7 @@ The browser app is hosted at https://veevie55.github.io/ppt4me/. The web build i
 | Google Auth Platform field | Value |
 | --- | --- |
 | App name | ppt4Me |
-| User support email | envoccb@gmail.com |
+| User support email | envoccbr@gmail.com |
 | Application home page | https://veevie55.github.io/ppt4me/about.html |
 | Application privacy policy link | https://veevie55.github.io/ppt4me/privacy.html |
 | Application terms of service link | https://veevie55.github.io/ppt4me/terms.html |
