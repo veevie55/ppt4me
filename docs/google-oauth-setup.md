@@ -12,11 +12,11 @@ The browser app is hosted at https://veevie55.github.io/ppt4me/. The web build i
 | Application privacy policy link | https://veevie55.github.io/ppt4me/privacy.html |
 | Application terms of service link | https://veevie55.github.io/ppt4me/terms.html |
 | Authorized domain | veevie55.github.io |
-| App logo | assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png |
+| App logo | [Download the 512 × 512 PNG](https://raw.githubusercontent.com/veevie55/ppt4me/main/assets/app-icon/hicolor/512x512/apps/ai.storyteller.deckcraft.png) |
 
 Enter the authorized domain only after Google Search Console confirms ownership for the same Google account. Use the host name only, without https:// or a path. Use a developer contact email that the project owner monitors.
 
-The logo file is a 256 × 256 PNG and is under 1 MB, so it fits the branding page's upload requirements.
+The logo file is a 512 × 512 PNG (19,916 bytes), so it fits the branding page's square-image and 1 MB upload limits.
 
 ## Verify the GitHub Pages URL
 
