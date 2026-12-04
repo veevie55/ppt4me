@@ -2,7 +2,7 @@
   <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="112" height="112" alt="ไอคอน ppt4Me สีส้มพร้อมภาพจอนำเสนอ">
 </p>
 
-<h1 align="center">ppt4Me Web App</h1>
+<h1 align="center">ppt4Me (based on DeckCraft)</h1>
 
 <p align="center">
   <strong>สร้าง แก้ไข และนำเสนอสไลด์จากเบราว์เซอร์</strong><br>
