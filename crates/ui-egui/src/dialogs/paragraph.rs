@@ -32,14 +32,17 @@ pub(crate) fn pump(app: &mut SlideApp, ctx: &Context, host: &mut DialogHost) {
 fn format_of(params: &Value) -> ParagraphFormat {
     let number = |key: &str, default| params[key].as_f64().filter(|n| n.is_finite()).unwrap_or(default) as f32;
     let mut format = ParagraphFormat::default();
-    format.align = Some(match params["align"].as_str() {
-        Some("center" | "ctr") => ParagraphAlign::Center,
-        Some("right" | "r") => ParagraphAlign::Right,
-        Some("justify" | "just") => ParagraphAlign::Justify,
-        Some("justLow") => ParagraphAlign::JustifyLow,
-        Some("distributed" | "dist") => ParagraphAlign::Distributed,
-        _ => ParagraphAlign::Left,
-    });
+    format.align = match params["align"].as_str() {
+        // The shared Paragraph dialog has no Thai Distributed choice yet. Leave its alignment
+        // untouched when editing other paragraph fields instead of silently changing it to Left.
+        Some("thaiDist") => None,
+        Some("center" | "ctr") => Some(ParagraphAlign::Center),
+        Some("right" | "r") => Some(ParagraphAlign::Right),
+        Some("justify" | "just") => Some(ParagraphAlign::Justify),
+        Some("justLow") => Some(ParagraphAlign::JustifyLow),
+        Some("distributed" | "dist") => Some(ParagraphAlign::Distributed),
+        _ => Some(ParagraphAlign::Left),
+    };
     format.before_text = Some(number("indentLeft", 0.0));
     format.after_text = Some(Some(number("indentRight", 0.0)));
     format.special = Some(match params["special"].as_str() {

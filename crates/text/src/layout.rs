@@ -409,8 +409,87 @@ fn line_advances(env: &ParaEnv, rl: &RawLine, is_last: bool, x0: f64, hang: Opti
     (adv, x)
 }
 
-/// Justification: kashida (justLow, Arabic), spaces, or every character. Widens `adv` and returns
-/// the kashida widths and whether the line was filled to the box edges.
+/// A Thai orthographic unit used by Thai-distributed paragraph alignment.
+#[derive(Clone, Copy)]
+enum ThaiUnit {
+    PrefixVowel,
+    Consonant(char),
+    SuffixVowel,
+}
+
+fn thai_unit(cells: &[Cell]) -> Option<ThaiUnit> {
+    if let Some(ch) = cells.iter().map(|cell| cell.ch).find(|ch| ('\u{0e01}'..='\u{0e2e}').contains(ch)) {
+        return Some(ThaiUnit::Consonant(ch));
+    }
+    if cells.iter().any(|cell| ('\u{0e40}'..='\u{0e44}').contains(&cell.ch)) {
+        return Some(ThaiUnit::PrefixVowel);
+    }
+    cells
+        .iter()
+        .any(|cell| ('\u{0e30}'..='\u{0e3a}').contains(&cell.ch) || ('\u{0e45}'..='\u{0e4e}').contains(&cell.ch))
+        .then_some(ThaiUnit::SuffixVowel)
+}
+
+/// Whether two adjacent Thai consonants form a written consonant cluster that should stay tight.
+fn thai_cluster(left: char, right: char) -> bool {
+    matches!(right, '\u{0e23}' | '\u{0e25}' | '\u{0e27}')
+        && matches!(
+            left,
+            '\u{0e01}'
+                | '\u{0e02}'
+                | '\u{0e04}'
+                | '\u{0e08}'
+                | '\u{0e15}'
+                | '\u{0e1b}'
+                | '\u{0e1c}'
+                | '\u{0e1d}'
+                | '\u{0e1e}'
+                | '\u{0e1f}'
+                | '\u{0e2a}'
+                | '\u{0e2b}'
+        )
+}
+
+fn thai_gap(left: ThaiUnit, right: ThaiUnit) -> bool {
+    match (left, right) {
+        (ThaiUnit::Consonant(a), ThaiUnit::Consonant(b)) => !thai_cluster(a, b),
+        (ThaiUnit::Consonant(_), ThaiUnit::PrefixVowel) | (ThaiUnit::SuffixVowel, ThaiUnit::Consonant(_) | ThaiUnit::PrefixVowel) => true,
+        // A prefix vowel belongs with the consonant that follows it; a suffix vowel belongs
+        // with the consonant before it.
+        (ThaiUnit::PrefixVowel, ThaiUnit::Consonant(_)) | (ThaiUnit::Consonant(_), ThaiUnit::SuffixVowel) => false,
+        _ => false,
+    }
+}
+
+/// Cell positions just before Thai letter groups where extra spacing can be placed. Grapheme
+/// boundaries keep combining marks together; these extra joins also keep Thai prefix and suffix
+/// vowels with their consonants.
+fn thai_distribution_gaps(cells: &[Cell]) -> Vec<usize> {
+    let mut gaps = Vec::new();
+    let mut previous: Option<(ThaiUnit, usize)> = None;
+    let mut start = 0;
+    for end in 1..=cells.len() {
+        if end < cells.len() && !cells[end].boundary {
+            continue;
+        }
+        let unit = thai_unit(&cells[start..end]);
+        if let Some(unit) = unit {
+            if let Some((before, after)) = previous
+                && thai_gap(before, unit)
+            {
+                gaps.push(after);
+            }
+            previous = Some((unit, end - 1));
+        } else {
+            previous = None;
+        }
+        start = end;
+    }
+    gaps
+}
+
+/// Justification: kashida (justLow, Arabic), spaces, Thai letter groups, or every character.
+/// Widens `adv` and returns the kashida widths and whether the line was filled to the box edges.
 fn justify_line(p: &ParaShaped, rl: &RawLine, adv: &mut [f64], align: Align, slack: f64, stretch: bool) -> (Vec<f64>, bool) {
     let n = adv.len();
     let line_cells = p.cells.get(rl.start..rl.end).unwrap_or(&[]);
@@ -429,7 +508,26 @@ fn justify_line(p: &ParaShaped, rl: &RawLine, adv: &mut [f64], align: Align, sla
             filled = true;
         }
     }
-    if stretch && !filled && matches!(align, Align::Justify | Align::JustLow | Align::ThaiDistributed) {
+    if stretch && !filled && align == Align::ThaiDistributed {
+        let spaces = line_cells.iter().filter(|c| c.ch == ' ').count();
+        let gaps = thai_distribution_gaps(line_cells);
+        let opportunities = spaces + gaps.len();
+        if opportunities > 0 {
+            let each = slack / opportunities as f64;
+            for (a, c) in adv.iter_mut().zip(line_cells) {
+                if c.ch == ' ' {
+                    *a += each;
+                }
+            }
+            for i in gaps {
+                if let Some(a) = adv.get_mut(i) {
+                    *a += each;
+                }
+            }
+            filled = true;
+        }
+    }
+    if stretch && !filled && matches!(align, Align::Justify | Align::JustLow) {
         let spaces = line_cells.iter().filter(|c| c.ch == ' ').count();
         if spaces > 0 {
             for (a, c) in adv.iter_mut().zip(line_cells) {

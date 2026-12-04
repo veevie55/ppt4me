@@ -144,7 +144,12 @@ fn spelling_params(word: &MenuWord, start: usize, cut: &str, to: &str) -> Value 
 }
 
 fn text_items(app: &mut SlideApp, ui: &mut Ui) {
-    for (label, id) in [("Paragraph…", "format.paragraphDialog"), ("Bullets", "format.bullets"), ("Numbering", "format.numbering")] {
+    for (label, id) in [
+        ("Paragraph…", "format.paragraphDialog"),
+        ("Thai Distribution", "format.thaiDistribution"),
+        ("Bullets", "format.bullets"),
+        ("Numbering", "format.numbering"),
+    ] {
         MenuItem::command(id).label(label).show(ui);
     }
     if MenuItem::new(craft::ui::runtime::env::Word::plain("Link…")).show(ui).ran {
@@ -159,7 +164,7 @@ fn shape_items(app: &mut SlideApp, ui: &mut Ui) {
     if app.session.active().is_some_and(|st| st.selection.shapes.len() == 1 && st.selected_shapes().iter().all(|shape| !shape.is_line())) {
         MenuItem::command(CommandRef::with_params("shape.editPoints", json!({"on": true}))).label(craft::ui::runtime::env::Word::plain("Edit Points")).show(ui);
     }
-    for (label, id) in [("Font…", "format.fontDialog"), ("Paragraph…", "format.paragraphDialog")] {
+    for (label, id) in [("Font…", "format.fontDialog"), ("Paragraph…", "format.paragraphDialog"), ("Thai Distribution", "format.thaiDistribution")] {
         MenuItem::command(id).label(label).show(ui);
     }
     for (label, rows) in [

@@ -328,6 +328,7 @@ fn paragraph(app: &mut SlideApp, ui: &mut Ui) {
                 ("format.alignCenter", "Center", Icon::AlignCenter),
                 ("format.alignRight", "Align Right", Icon::AlignRight),
                 ("format.justify", "Justify", Icon::Justify),
+                ("format.thaiDistribution", "Thai Distribution", Icon::Language),
             ] {
                 ToggleButton::command(CommandRef::new(command)).label(Word::plain(label)).icon(icon.id()).icon_only().show(ui);
             }

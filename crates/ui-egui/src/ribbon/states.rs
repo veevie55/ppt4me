@@ -23,7 +23,13 @@ pub(crate) fn publish(app: &mut SlideApp, states: &mut CommandStates) {
     ] {
         checked(states, id.into(), format[key].as_bool().unwrap_or(false));
     }
-    for (id, align) in [("format.alignLeft", "l"), ("format.alignCenter", "ctr"), ("format.alignRight", "r"), ("format.justify", "just")] {
+    for (id, align) in [
+        ("format.alignLeft", "l"),
+        ("format.alignCenter", "ctr"),
+        ("format.alignRight", "r"),
+        ("format.justify", "just"),
+        ("format.thaiDistribution", "thaiDist"),
+    ] {
         checked(states, id.into(), format["align"].as_str() == Some(align));
     }
 
