@@ -1,26 +1,9 @@
 # Build a selected ppt4Me web app revision and publish it to this repository's
 # GitHub Pages site. Deployments are manual; pushes, tags and PRs do not publish.
 name: Build Web App on GitHub Pages
-run-name: "Publish Web App · ${{ inputs.version && format(' · {0}', inputs.version) || '' }}"
+run-name: "Publish Web App"
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version number, e.g. 1.2.0 or 1.2.0-rc.1: shown in About when chosen below (empty = none)'
-        required: false
-        type: string
-        default: ''
-      about:
-        description: 'Line under the name in About: Commit <commit>, Version <version>, Version <version> (<commit>), or nothing (none); version choices need a version'
-        required: false
-        type: choice
-        default: commit
-        options:
-          - commit
-          - version
-          - version-commit
-          - none
   workflow_call:
     inputs:
       ref:
