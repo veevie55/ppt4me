@@ -141,6 +141,7 @@ icons! {
     Chart => "chart",
     Zoom => "zoom",
     Link => "link",
+    QrCode => "qr-code",
     Action => "action",
     Comment => "comment",
     TextBox => "text-box",

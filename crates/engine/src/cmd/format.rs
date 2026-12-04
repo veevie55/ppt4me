@@ -176,10 +176,12 @@ pub fn specs() -> Vec<CommandSpec> {
         cmd!("format.alignCenter", "Center", ["Home", "Paragraph"], Some("Cmd+E"), "{}", has_text_or_shapes, |s, _| align_to(s, Align::Center)),
         cmd!("format.alignRight", "Align Right", ["Home", "Paragraph"], Some("Cmd+R"), "{}", has_text_or_shapes, |s, _| align_to(s, Align::Right)),
         cmd!("format.justify", "Justify", ["Home", "Paragraph"], Some("Cmd+J"), "{}", has_text_or_shapes, |s, _| align_to(s, Align::Justify)),
-        cmd!("format.thaiDistribution", "Thai Distribution", ["Home", "Paragraph"], None, "{}", has_text_or_shapes, |s, _| align_to(
+        cmd!("format.thaiDistribute", "Thai Distribution", ["Home", "Paragraph"], None, "{}", has_text_or_shapes, |s, _| align_to(
             s,
             Align::ThaiDistributed
         )),
+        // Compatibility alias for the first ppt4me release of Thai Distribution.
+        cmd!("format.thaiDistribution", "Thai Distribution", [], None, "{}", has_text_or_shapes, |s, _| align_to(s, Align::ThaiDistributed)),
         cmd!(
             "format.bullets",
             "Bullets",

@@ -28,7 +28,7 @@ pub(crate) fn publish(app: &mut SlideApp, states: &mut CommandStates) {
         ("format.alignCenter", "ctr"),
         ("format.alignRight", "r"),
         ("format.justify", "just"),
-        ("format.thaiDistribution", "thaiDist"),
+        ("format.thaiDistribute", "thaiDist"),
     ] {
         checked(states, id.into(), format["align"].as_str() == Some(align));
     }

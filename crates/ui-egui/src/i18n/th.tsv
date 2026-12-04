@@ -1643,3 +1643,23 @@ shapes	Freeform: Scribble	รูปอิสระ: ลายเส้น
 	Cloud saving requests Google Drive scope or Microsoft Graph Files.ReadWrite.All. Add these delegated permissions to the OAuth app. Google web clients must allow this app's origin; Microsoft web clients use this app's redirect URL. Desktop uses a loopback callback. Do not enter a client secret.	การบันทึกบนคลาวด์จะขอสิทธิ์ Google Drive หรือ Microsoft Graph Files.ReadWrite.All ให้เพิ่มสิทธิ์แบบ delegated เหล่านี้ในแอป OAuth เว็บไคลเอนต์ของ Google ต้องอนุญาต origin ของแอปนี้ ส่วนเว็บไคลเอนต์ Microsoft ใช้ redirect URL ของแอป เดสก์ท็อปใช้ loopback callback ห้ามกรอก client secret
 	OAuth setup	ตั้งค่า OAuth
 	Google web clients must allow this app's origin; Microsoft web clients use this app's redirect URL. Desktop uses a loopback callback. Do not enter a client secret.	Google web client ต้องอนุญาต origin ของแอป ส่วน Microsoft web client ใช้ URL ของแอปเป็น redirect และ desktop ใช้ loopback callback ไม่ต้องใส่ client secret
+	QR Code	คิวอาร์โค้ด
+	Make a QR Code from a Link	สร้างคิวอาร์โค้ดจากลิงก์
+	Link or text	ลิงก์หรือข้อความ
+	Type or paste text that fits in a QR code	พิมพ์หรือวางข้อความที่ใช้สร้างคิวอาร์โค้ดได้
+	Long text makes a dense QR code that may be hard to scan	ข้อความยาวทำให้คิวอาร์โค้ดหนาแน่นและอาจสแกนยาก
+	Small · 3 cm	เล็ก · 3 ซม.
+	Medium · 4 cm	กลาง · 4 ซม.
+	Large · 6 cm	ใหญ่ · 6 ซม.
+	QR color: black	สีคิวอาร์โค้ด: ดำ
+	QR color: navy	สีคิวอาร์โค้ด: กรมท่า
+	QR color: dark red	สีคิวอาร์โค้ด: แดงเข้ม
+	QR color: dark green	สีคิวอาร์โค้ด: เขียวเข้ม
+	Show text under the QR code	แสดงข้อความใต้คิวอาร์โค้ด
+	Copy Picture	คัดลอกรูปภาพ
+	Save PNG	บันทึกเป็น PNG
+	Save SVG	บันทึกเป็น SVG
+	Insert in Document	แทรกลงในเอกสาร
+	QR preview	ตัวอย่างคิวอาร์โค้ด
+	Scan to open the link	สแกนเพื่อเปิดลิงก์
+	Copied the QR code	คัดลอกคิวอาร์โค้ดแล้ว

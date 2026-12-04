@@ -158,6 +158,25 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
             });
         });
     });
+    ui.add_space(16.0);
+    Text::new(craft::ui::runtime::env::Word::plain(crate::tl!("Saving"))).role(TypeRole::Heading).show(ui);
+    if let Ok(settings) = app.session.execute("file.fontEmbedding", &json!({})) {
+        let mut embed = settings.get("embed").and_then(Value::as_bool).unwrap_or(false);
+        let mut only_used = !settings.get("allCharacters").and_then(Value::as_bool).unwrap_or(false);
+        let embed_changed = ui.checkbox(&mut embed, crate::tl!("Embed fonts in the file")).changed();
+        let subset_changed =
+            ui.checkbox(&mut only_used, crate::tl!("Embed only the characters used in the presentation (best for reducing file size)")).changed();
+        if embed_changed || subset_changed {
+            if let Err(error) = app.run("file.embedFonts", json!({"embed": embed, "allCharacters": !only_used})) {
+                app.set_status(error.to_string());
+            }
+        }
+        Text::new(craft::ui::runtime::env::Word::plain(crate::tl!(
+            "Fonts are embedded when the presentation is saved as a PowerPoint file. A font whose licence doesn't allow embedding is left out."
+        )))
+        .shade(Shade::Muted)
+        .show(ui);
+    }
 }
 
 /// Commits what the Info page's property fields hold and the presentation does not: a side-menu

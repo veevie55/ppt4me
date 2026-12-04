@@ -7,7 +7,9 @@ use deckcraft_media::MediaInfo;
 use deckcraft_model::{MediaId, MediaItem, Presentation, Shape, ShapeKind, defaults};
 use serde_json::{Value, json};
 
-use super::{CommandSpec, always, bad, base64_decode, base64_encode, bool_or, cmd, f64_or, has_doc, ok, opt_usize_param, str_param, usize_param};
+use super::{
+    CommandSpec, always, bad, base64_decode, base64_encode, bool_or, bool_param, cmd, f64_or, has_doc, ok, opt_usize_param, str_param, usize_param,
+};
 use crate::{DocState, EngineError, Result, Session};
 
 pub fn specs() -> Vec<CommandSpec> {
@@ -31,6 +33,18 @@ pub fn specs() -> Vec<CommandSpec> {
             default_font
         ),
         cmd!(query "file.templates", "Starter Templates", [], None, "{} → [{name, summary, theme, slides}]", always, templates),
+        cmd!(
+            "file.embedFonts",
+            "Embed Fonts in the File",
+            ["File", "Options", "Save"],
+            None,
+            "{embed?: bool, allCharacters?: bool (false: only glyphs drawn)} → {embed, allCharacters}",
+            has_doc,
+            embed_fonts
+        ),
+        cmd!(query "file.fontEmbedding", "Font Embedding Settings", ["File", "Options", "Save"], None, "{} → {embed: bool, allCharacters: bool}", has_doc, |s, _| {
+            Ok(font_embedding(&s.doc()?.doc))
+        }),
         cmd!(noundo "file.open", "Open…", ["File"], Some("Cmd+O"), "{path}", always, open),
         cmd!(
             noundo "file.adopt",
@@ -42,10 +56,10 @@ pub fn specs() -> Vec<CommandSpec> {
             adopt
         ),
         cmd!(noundo "file.openBytes", "Open Data", [], None, "{name, data: base64}", always, open_bytes),
-        cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?, format?: deckcraft|pptx}", has_doc, save),
+        cmd!(noundo "file.save", "Save", ["File"], Some("Cmd+S"), "{path?, format?: deckcraft|pptx} → {path, bytes, notEmbedded?: fonts left out}", has_doc, save),
         cmd!(noundo "file.saveAs", "Save As…", ["File"], Some("Cmd+Shift+S"), "{path, format?}", has_doc, save_as),
         cmd!(noundo "file.saveTemplate", "Save as Template…", ["File"], None, "{path}", has_doc, save_as),
-        cmd!(query "file.saveBytes", "Save to Data", [], None, "{format?: deckcraft|pptx} → {data: base64}", has_doc, save_bytes_cmd),
+        cmd!(query "file.saveBytes", "Save to Data", [], None, "{format?: deckcraft|pptx} → {data: base64, notEmbedded?: fonts left out}", has_doc, save_bytes_cmd),
         cmd!(noundo "file.export", "Export…", ["File"], None, "{path, format?: png|jpeg|pptx|deckcraft|outline|rtf|pdf|gif (else by path), slide?: index, all?: bool, scale?: px per pt, layout?: slides|notes|handouts (pdf), perPage?: 1|2|3|4|6|9, paper?: letter|a4|legal|a3 (pdf), orientation?: portrait|landscape (pdf), dpi?, slides?: [index]|range (\"1-3,5\"), includeHidden?, textLayer?, frame?, transparentBackground?: bool (png: leave the slide background out), width?: px 16-3840|small|medium|large|extraLarge (gif), secondsPerSlide?: 0.1-600 (gif; 5), loop?: bool (gif; true: forever)} → {path, bytes} or {files} (png, jpeg); gif adds frames, width, height, secondsPerSlide", has_doc, export),
         cmd!(
             query "file.info",
@@ -392,8 +406,12 @@ fn report_damage(s: &mut Session, damaged: &Damage) -> Result<()> {
 
 /// Encode the presentation in `format` (`deckcraft`, PowerPoint OOXML formats, `outline`, `pdf`, `gif`).
 pub fn save_bytes(doc: &Presentation, format: &str) -> Result<Vec<u8>> {
+    crate::embed_fonts::clear_report();
     match format {
-        f @ ("pptx" | "potx" | "ppsx" | "pptm" | "potm" | "ppsm") => deckcraft_pptx::export_as(doc, f).map_err(|e| EngineError::Other(e.to_string())),
+        f @ ("pptx" | "potx" | "ppsx" | "pptm" | "potm" | "ppsm") => {
+            let with_fonts = crate::embed_fonts::for_saving(doc);
+            deckcraft_pptx::export_as(with_fonts.as_ref(), f).map_err(|e| EngineError::Other(e.to_string()))
+        }
         "outline" | "txt" => Ok(deckcraft_format::slides_to_outline(doc).into_bytes()),
         "rtf" => Ok(deckcraft_format::rtf::slides_to_rtf(doc).into_bytes()),
         "pdf" => deckcraft_pdf::export(doc, &Default::default()).map_err(|e| EngineError::Other(e.to_string())),
@@ -405,12 +423,19 @@ pub fn save_bytes(doc: &Presentation, format: &str) -> Result<Vec<u8>> {
 
 /// Encode a PowerPoint OOXML document while retaining its imported VBA project, if present.
 pub fn save_bytes_with_vba(doc: &Presentation, format: &str, vba_project: Option<&[u8]>) -> Result<Vec<u8>> {
+    crate::embed_fonts::clear_report();
     match format {
         f @ ("pptx" | "potx" | "ppsx" | "pptm" | "potm" | "ppsm") => {
-            deckcraft_pptx::export_as_with_vba(doc, f, vba_project).map_err(|e| EngineError::Other(e.to_string()))
+            let with_fonts = crate::embed_fonts::for_saving(doc);
+            deckcraft_pptx::export_as_with_vba(with_fonts.as_ref(), f, vba_project).map_err(|e| EngineError::Other(e.to_string()))
         }
         _ => save_bytes(doc, format),
     }
+}
+
+/// Return font embedding omissions from the most recent PowerPoint save, if any.
+pub fn take_font_embedding_report() -> Option<String> {
+    crate::embed_fonts::take_report()
 }
 
 /// Paper sizes for notes and handouts, for the UI's Print page.
@@ -563,7 +588,12 @@ fn save(s: &mut Session, p: &Value) -> Result<Value> {
     let bytes = save_bytes(&s.doc()?.doc, format)?;
     write_file(&path, &bytes)?;
     mark_saved(s, Some(path.clone()))?;
-    Ok(json!({"path": path, "bytes": bytes.len()}))
+    let mut result = json!({"path": path, "bytes": bytes.len()});
+    if let Some(report) = crate::embed_fonts::take_report() {
+        result["notEmbedded"] = json!(report);
+        s.ui_requests.push(crate::UiRequest::Message { text: report });
+    }
+    Ok(result)
 }
 
 fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
@@ -577,7 +607,32 @@ fn save_as(s: &mut Session, p: &Value) -> Result<Value> {
 fn save_bytes_cmd(s: &mut Session, p: &Value) -> Result<Value> {
     let format = str_param(p, "format").unwrap_or("deckcraft");
     let bytes = save_bytes(&s.doc()?.doc, format)?;
-    Ok(json!({"data": base64_encode(&bytes), "bytes": bytes.len()}))
+    let mut result = json!({"data": base64_encode(&bytes), "bytes": bytes.len()});
+    if let Some(report) = crate::embed_fonts::take_report() {
+        result["notEmbedded"] = json!(report);
+    }
+    Ok(result)
+}
+
+fn font_embedding(presentation: &Presentation) -> Value {
+    json!({"embed": presentation.embed_fonts, "allCharacters": presentation.embed_all_characters})
+}
+
+fn embed_fonts(s: &mut Session, params: &Value) -> Result<Value> {
+    let embed = bool_param(params, "embed");
+    let all_characters = bool_param(params, "allCharacters");
+    if embed.is_none() && all_characters.is_none() {
+        return Err(bad("file.embedFonts", "give embed or allCharacters; file.fontEmbedding reads the settings"));
+    }
+    s.edit(|doc, _| {
+        if let Some(value) = embed {
+            doc.embed_fonts = value;
+        }
+        if let Some(value) = all_characters {
+            doc.embed_all_characters = value;
+        }
+        Ok(font_embedding(doc))
+    })
 }
 
 /// `scale` for rendering `doc`'s slides to an image: within 0.01–16, and small enough that the
@@ -713,7 +768,12 @@ fn export(s: &mut Session, p: &Value) -> Result<Value> {
         "pptx" | "potx" | "ppsx" | "deckcraft" | "outline" | "txt" | "rtf" => {
             let bytes = save_bytes(&st.doc, &format)?;
             write_file(&path, &bytes)?;
-            Ok(json!({"path": path, "bytes": bytes.len()}))
+            let mut result = json!({"path": path, "bytes": bytes.len()});
+            if let Some(report) = crate::embed_fonts::take_report() {
+                result["notEmbedded"] = json!(report);
+                s.ui_requests.push(crate::UiRequest::Message { text: report });
+            }
+            Ok(result)
         }
         other => Err(bad("file.export", format!("unknown format `{other}`"))),
     }
@@ -840,7 +900,24 @@ mod color_at_tests;
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used)]
 
+    use serde_json::json;
+
     use super::{parse_slide_range, write_file};
+
+    #[test]
+    fn font_embedding_settings_are_queryable_and_editable() {
+        let mut session = crate::Session::with_new();
+        assert_eq!(session.execute("file.fontEmbedding", &json!({})).unwrap(), json!({"embed": false, "allCharacters": false}));
+        assert_eq!(
+            session.execute("file.embedFonts", &json!({"embed": true})).unwrap(),
+            json!({"embed": true, "allCharacters": false})
+        );
+        assert_eq!(
+            session.execute("file.embedFonts", &json!({"allCharacters": true})).unwrap(),
+            json!({"embed": true, "allCharacters": true})
+        );
+        assert!(session.execute("file.embedFonts", &json!({})).is_err());
+    }
 
     #[test]
     fn broad_and_repeated_slide_ranges_expand_once() {

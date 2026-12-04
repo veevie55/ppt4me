@@ -2322,8 +2322,7 @@ pub(crate) fn pres_to_craft(p: &deckcraft_model::Presentation) -> craft_pptx::Pr
         media: p.media.iter().map(media_item_to).collect(),
         first_slide_number: p.first_slide_number,
         next_id: p.next_id,
-        // The model keeps no subset choice: a save writes whole embedded faces, as before craft-pptx read the flag.
-        save_subset_fonts: false,
+        save_subset_fonts: !p.embed_all_characters,
         embedded_fonts: p
             .embedded_fonts
             .iter()
@@ -2390,6 +2389,8 @@ fn infer_date_format(slides: &[Arc<deckcraft_model::Slide>]) -> String {
 }
 
 pub(crate) fn pres_from_craft(p: craft_pptx::Presentation) -> deckcraft_model::Presentation {
+    let embed_fonts = !p.embedded_fonts.is_empty();
+    let embed_all_characters = !p.save_subset_fonts;
     let slides: Vec<Arc<deckcraft_model::Slide>> = p.slides.into_iter().map(|s| Arc::new(slide_from((*s).clone()))).collect();
     let mut header_footer = deckcraft_model::HeaderFooter {
         date: p.header_footer.date,
@@ -2465,6 +2466,8 @@ pub(crate) fn pres_from_craft(p: craft_pptx::Presentation) -> deckcraft_model::P
                 bold_italic: f.bold_italic.map(media_id_from),
             })
             .collect(),
+        embed_fonts,
+        embed_all_characters,
         table_styles: p.table_styles.into_iter().map(table_style_def_from).collect(),
         tags: p.tags,
         kept_parts: p

@@ -135,6 +135,12 @@ pub(crate) fn insert(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .icon(Icon::Link.id())
             .arrangement(Arrangement::Stacked)
             .show(ui);
+        Button::command(CommandRef::with_params("app.dialog", json!({"id": "qrCode"})))
+            .label(craft::ui::runtime::env::Word::plain("QR Code"))
+            .icon(Icon::QrCode.id())
+            .arrangement(Arrangement::Stacked)
+            .enabled(commands::resolve(ui.ctx(), "insert.qrCode").enabled)
+            .show(ui);
         let action = Button::new(craft::ui::runtime::env::Word::plain("Action"))
             .icon(Icon::Action.id())
             .arrangement(Arrangement::Stacked)

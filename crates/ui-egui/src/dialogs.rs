@@ -35,6 +35,7 @@ mod photo_album;
 /// Preferences drafts and their nested AutoCorrect transaction.
 pub(crate) mod preferences;
 mod protocol_fields;
+mod qr;
 mod replace_fonts;
 mod reuse_slides;
 mod size_position;
@@ -165,6 +166,7 @@ pub(crate) const FORMS: &[(&str, FormSpec)] = &[
     ("themeColors", FormSpec::new(theme_colors::open, theme_colors::finish, true)),
     ("themeFonts", FormSpec::new(theme_fonts::open, theme_fonts::finish, true)),
     ("photoAlbum", FormSpec { each_pass: Some(photo_album::each_pass), ..FormSpec::new(photo_album::open, photo_album::finish, true) }),
+    ("qrCode", FormSpec { each_pass: Some(qr::each_pass), ..FormSpec::new(qr::open, qr::finish, true) }),
     ("chartData", FormSpec::new(chart_data::open, chart_data::finish, true)),
     ("reuseSlides", FormSpec::new(reuse_slides::open, reuse_slides::finish, true)),
 ];

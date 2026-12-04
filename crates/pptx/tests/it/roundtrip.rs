@@ -1493,6 +1493,8 @@ fn embedded_fonts_round_trip() {
     assert_eq!(rels.matches("relationships/font").count(), 2, "regular and italic share one part");
     let q = deckcraft_pptx::import(&bytes).expect("import");
     assert_eq!(q.embedded_fonts.len(), 1);
+    assert!(q.embed_fonts);
+    assert!(!q.embed_all_characters);
     let f = &q.embedded_fonts[0];
     assert_eq!(f.typeface, "Deck Test Face");
     assert_eq!(f.panose.as_deref(), Some("020B0604020202020204"));
@@ -1502,6 +1504,11 @@ fn embedded_fonts_round_trip() {
     assert_eq!(q.media(f.bold.expect("bold")).expect("media").data.as_slice(), b"BOLD-FONT-BYTES-0123456789abcd");
     assert_eq!(f.italic, f.regular);
     assert!(f.bold_italic.is_none());
+
+    let mut all_characters = p.clone();
+    all_characters.embed_all_characters = true;
+    let round_trip = deckcraft_pptx::import(&deckcraft_pptx::export(&all_characters).expect("export all characters")).expect("import all characters");
+    assert!(round_trip.embed_all_characters);
 }
 
 /// A package whose font list this writer did not produce: bold only, relationship id not `rIdN`.

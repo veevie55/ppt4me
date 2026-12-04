@@ -1010,6 +1010,10 @@ pub struct Presentation {
     pub next_id: u32,
     /// Embedded fonts. The face bytes live in [`Self::media`].
     pub embedded_fonts: Vec<EmbeddedFont>,
+    /// Embed permitted slide fonts when saving to a PowerPoint package.
+    pub embed_fonts: bool,
+    /// Include every glyph in embedded fonts instead of emptying unused glyphs.
+    pub embed_all_characters: bool,
     /// Table styles defined in the file (`ppt/tableStyles.xml`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub table_styles: Vec<table::TableStyleDef>,
