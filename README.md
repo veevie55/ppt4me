@@ -25,6 +25,10 @@
 
 <p align="center">
   <a href="https://veevie55.github.io/ppt4me/"><b>เปิด ppt4Me ในเบราว์เซอร์</b></a> ·
+  <a href="https://veevie55.github.io/ppt4me/about.html"><b>เกี่ยวกับแอป</b></a> ·
+  <a href="https://veevie55.github.io/ppt4me/privacy.html"><b>นโยบายความเป็นส่วนตัว</b></a> ·
+  <a href="https://veevie55.github.io/ppt4me/terms.html"><b>ข้อกำหนดการใช้งาน</b></a> ·
+  <a href="docs/google-oauth-setup.md"><b>ตั้งค่า Google OAuth</b></a> ·
   <a href="https://getartcraft.com/apps/deckcraft">DeckCraft ต้นทาง</a> ·
   <a href="https://discord.gg/artcraft">ชุมชน ArtCraft</a>
 </p>
