@@ -1,7 +1,7 @@
 # Manual build only. This produces downloadable artifacts; it never publishes a Release itself.
 # `ref` selects the source code and `version` the version number it shows (optional); the Release
 # workflow (release.yml) may call it.
-name: Build Windows x64 (main - commit)
+name: Build Windows x64
 run-name: "Build Windows x64 · ${{ inputs.version && format(' · {0}', inputs.version) || '' }}"
 
 on:
