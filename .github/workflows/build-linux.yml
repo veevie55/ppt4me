@@ -2,16 +2,11 @@
 # `ref` selects the source code to build and `version` the version number it shows (optional).
 # No push/tag/PR/schedule triggers; the Release workflow (release.yml) may call it.
 name: Build Linux
-run-name: "Build Linux · ${{ inputs.ref }}${{ inputs.version && format(' · {0}', inputs.version) || '' }}"
+run-name: "Build Linux · ${{ inputs.version && format(' · {0}', inputs.version) || '' }}"
 
 on:
   workflow_dispatch:
     inputs:
-      ref:
-        description: 'Source branch, tag, or full 40-character Git commit SHA (main = latest code)'
-        required: true
-        type: string
-        default: main
       version:
         description: 'Version number, e.g. 1.2.0 or 1.2.0-rc.1: shown in --version, and in About / file names when chosen below (empty = none)'
         required: false
@@ -77,7 +72,7 @@ jobs:
 
       - name: Select the requested source ref
         env:
-          REQUESTED_REF: ${{ inputs.ref }}
+          REQUESTED_REF: main
         run: bash tools/checkout-source-ref.sh "$REQUESTED_REF"
 
       - name: Record the actual source commit
